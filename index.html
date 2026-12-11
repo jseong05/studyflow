@@ -2,10 +2,11 @@
 <html lang="ko" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>StudyFlow — 리퀴드 글래스 학습 대시보드</title>
 
-  <!-- PWA Standalone Meta & Inline App Icon -->
+  <!-- PWA Standalone Meta, Manifest & Inline App Icon -->
+  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#070b14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1208,6 +1209,225 @@
       animation: pulseRing 1s ease-in-out infinite;
     }
 
+
+    /* Subject Stats Mini-Graph */
+    .subject-stats-card {
+      margin-top: 16px;
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .subject-stacked-bar {
+      width: 100%;
+      height: 12px;
+      border-radius: 9999px;
+      background: var(--track-bg);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+
+    .subject-stacked-seg {
+      height: 100%;
+      transition: width 0.4s ease;
+    }
+
+    .subject-stat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .subject-stat-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .subject-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .subject-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .subject-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-btn);
+      border: 1px solid var(--glass-border-subtle);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .subject-chip:hover {
+      background: var(--surface-btn-hover);
+      transform: translateY(-1px);
+    }
+
+    .subject-add-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    /* Phone Mode Optimization (Default ON via html.phone-mode) */
+    html.phone-mode .dashboard-shell {
+      padding-top: max(14px, env(safe-area-inset-top));
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
+    }
+
+    @media (max-width: 819px) {
+      html.phone-mode .dashboard-shell {
+        gap: 12px;
+      }
+
+      html.phone-mode .sidebar {
+        padding: 14px;
+        gap: 10px;
+        border-radius: 20px;
+      }
+
+      html.phone-mode .clock-section {
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 14px;
+        margin: 2px 0;
+        padding: 4px 6px;
+      }
+
+      html.phone-mode .analog-clock-frame {
+        width: 94px;
+        height: 94px;
+        flex-shrink: 0;
+      }
+
+      html.phone-mode .clock-digital-wrap {
+        flex: 1;
+        text-align: right;
+      }
+
+      html.phone-mode .digital-clock {
+        margin-top: 0;
+        font-size: 23px;
+        text-align: right;
+      }
+
+      html.phone-mode .digital-date {
+        text-align: right;
+        font-size: 11px;
+      }
+
+      html.phone-mode .sidebar-footer {
+        padding: 10px 12px;
+        border-radius: 14px;
+      }
+
+      html.phone-mode .segment-btn {
+        font-size: 11.5px;
+        padding: 9px 4px;
+        gap: 4px;
+      }
+
+      html.phone-mode .segment-btn svg {
+        width: 13px;
+        height: 13px;
+      }
+
+      html.phone-mode .main-panel {
+        padding: 14px;
+        border-radius: 20px;
+      }
+
+      html.phone-mode .tt-card {
+        padding: 12px 14px;
+        gap: 10px;
+      }
+
+      html.phone-mode .tt-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      html.phone-mode .ta-ring-box {
+        width: 184px;
+        height: 184px;
+      }
+
+      html.phone-mode .bottom-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      html.phone-mode .bottom-info-cluster {
+        min-width: 0;
+      }
+
+      html.phone-mode .bottom-utilities {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+
+      html.phone-mode .util-btn {
+        flex: 1;
+        justify-content: center;
+        min-height: 38px;
+        padding: 8px 10px;
+      }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      html.phone-mode .dashboard-shell {
+        padding: 10px 14px;
+        gap: 12px;
+      }
+
+      html.phone-mode .sidebar {
+        width: 245px;
+        padding: 12px;
+        gap: 8px;
+      }
+
+      html.phone-mode .analog-clock-frame {
+        width: 118px;
+        height: 118px;
+      }
+
+      html.phone-mode .digital-clock {
+        margin-top: 6px;
+        font-size: 21px;
+      }
+
+      html.phone-mode .main-panel {
+        padding: 14px;
+      }
+
+      html.phone-mode .ta-ring-box {
+        width: 168px;
+        height: 168px;
+      }
+    }
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
@@ -1317,8 +1537,10 @@
           </svg>
         </div>
 
-        <div id="digital-clock" class="digital-clock font-mono">00:00:00.00</div>
-        <div id="digital-date" class="digital-date">2026년 12월 11일 (금)</div>
+        <div class="clock-digital-wrap">
+          <div id="digital-clock" class="digital-clock font-mono">00:00:00.00</div>
+          <div id="digital-date" class="digital-date">2026년 12월 11일 (금)</div>
+        </div>
       </div>
 
       <div class="sidebar-footer glass-card">
@@ -1535,6 +1757,25 @@
               <div id="quest-list" style="display:flex; flex-direction:column; gap:10px;"></div>
             </div>
           </div>
+
+          <!-- Subject Study Time Mini-Graph -->
+          <div class="panel-box glass-card subject-stats-card">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+              <div>
+                <h3 style="margin:0; font-size:15px; font-weight:700; display:flex; align-items:center; gap:7px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                  <span>과목별 학습 시간 통계</span>
+                </h3>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">등록한 과목 및 기존 시간표 기록을 자동 통합하여 표시합니다.</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <input id="game-new-subject-input" type="text" placeholder="새 과목명 입력" class="input-field" style="width:150px; padding:6px 10px; font-size:12px;" />
+                <button id="btn-game-add-subject" type="button" class="btn btn-primary" style="padding:6px 11px; font-size:12px;">+ 과목 추가</button>
+              </div>
+            </div>
+            <div id="subject-stacked-bar" class="subject-stacked-bar"></div>
+            <div id="subject-stats-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
         </div>
 
       </section>
@@ -1556,6 +1797,11 @@
         </div>
 
         <div class="bottom-utilities">
+          <button id="btn-wake-lock" type="button" class="liquid-glass util-btn" title="공부 중 화면 꺼짐 방지">
+            <span id="wake-lock-icon-wrap" style="display:inline-flex;"></span>
+            <span id="wake-lock-label">화면 유지 OFF</span>
+          </button>
+
           <button id="btn-quick-theme" type="button" class="liquid-glass util-btn" title="다크/라이트 모드 전환">
             <span id="quick-theme-icon-wrap" style="display:inline-flex;"></span>
             <span id="quick-theme-label">다크 모드</span>
@@ -1592,6 +1838,11 @@
         <div class="form-group">
           <label class="form-label">과목명 / 코드이름</label>
           <input id="tt-subject-code" type="text" required placeholder="예: [CS202] 운영체제 핵심 정리" class="input-field" />
+          <div id="tt-subject-chips" class="subject-chip-row"></div>
+          <div class="subject-add-inline">
+            <input id="tt-new-subject-name" type="text" placeholder="자주 쓰는 과목 추가 (예: 수학)" class="input-field" style="padding:7px 10px; font-size:12px;" />
+            <button id="btn-tt-add-subject" type="button" class="btn btn-glass" style="padding:7px 11px; font-size:12px;">+ 과목 추가</button>
+          </div>
         </div>
         <div class="form-group">
           <label class="form-label">상세 내용</label>
@@ -1664,11 +1915,31 @@
 
       <div class="glass-card" style="border-radius:16px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between;">
         <div>
+          <div style="font-size:12px; font-weight:700;">폰 최적화 모드 (세로·가로 대응)</div>
+          <div style="font-size:11px; color:var(--text-muted);">모바일 화면에 맞춰 시계와 배치를 자동 압축합니다</div>
+        </div>
+        <button id="btn-toggle-phone-mode" type="button" class="sound-switch">
+          <span class="sound-knob"></span>
+        </button>
+      </div>
+
+      <div class="glass-card" style="border-radius:16px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between;">
+        <div>
           <div style="font-size:12px; font-weight:700;">알림 효과음</div>
           <div style="font-size:11px; color:var(--text-muted);">타임어택 종료 및 퀘스트 달성 시 알림음</div>
         </div>
         <button id="btn-toggle-sound" type="button" class="sound-switch">
           <span id="sound-knob" class="sound-knob"></span>
+        </button>
+      </div>
+
+      <div class="glass-card" style="border-radius:16px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <div style="font-size:12px; font-weight:700;">종료 진동 알림</div>
+          <div style="font-size:11px; color:var(--text-muted);">타임어택 완료 시 기기 진동 (모바일 지원)</div>
+        </div>
+        <button id="btn-toggle-vibration" type="button" class="sound-switch">
+          <span class="sound-knob"></span>
         </button>
       </div>
 
@@ -1769,7 +2040,9 @@
         moon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
         sun: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
         maximize: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>',
-        minimize: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>'
+        minimize: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>',
+        eye: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+        eyeOff: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>'
       };
 
       const SAMPLE_TIMETABLES = [
@@ -1819,7 +2092,11 @@
           introSeen,
           activeMode: 'timetable',
           themeMode: 'dark',
+          phoneMode: true,
           soundEnabled: true,
+          vibrationEnabled: true,
+          wakeLockEnabled: false,
+          subjects: [],
           timetables: [],
           timeAttack: {
             targetMinutes: 20,
@@ -1850,6 +2127,10 @@
             ...def,
             ...parsed,
             introSeen: parsed.introSeen !== undefined ? Boolean(parsed.introSeen) : true,
+            phoneMode: parsed.phoneMode !== undefined ? Boolean(parsed.phoneMode) : true,
+            vibrationEnabled: parsed.vibrationEnabled !== undefined ? Boolean(parsed.vibrationEnabled) : true,
+            wakeLockEnabled: parsed.wakeLockEnabled !== undefined ? Boolean(parsed.wakeLockEnabled) : false,
+            subjects: Array.isArray(parsed.subjects) ? parsed.subjects : [],
             timeAttack: { ...def.timeAttack, ...(parsed.timeAttack || {}) },
             game: { ...def.game, ...(parsed.game || {}) },
             timetables: Array.isArray(parsed.timetables) ? parsed.timetables : []
@@ -2017,6 +2298,199 @@
           osc.start();
           osc.stop(ctx.currentTime + duration);
         } catch (e) {}
+      }
+
+
+      const SUBJECT_PALETTE = ['#6366f1', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#f43f5e'];
+
+      function getColorForSubjectName(name, idxHint = 0) {
+        let hash = 0;
+        for (let i = 0; i < name.length; i++) {
+          hash = ((hash << 5) - hash) + name.charCodeAt(i);
+          hash |= 0;
+        }
+        return SUBJECT_PALETTE[(Math.abs(hash) + idxHint) % SUBJECT_PALETTE.length];
+      }
+
+      function getAllSubjectsWithFallback() {
+        const map = new Map();
+        (state.subjects || []).forEach((s, idx) => {
+          if (s && s.name) {
+            map.set(s.name, { name: s.name, color: s.color || getColorForSubjectName(s.name, idx), custom: true });
+          }
+        });
+        (state.timetables || []).forEach((t, idx) => {
+          const name = (t.subjectCode || '').trim();
+          if (name && !map.has(name)) {
+            map.set(name, { name, color: getColorForSubjectName(name, idx), custom: false });
+          }
+        });
+        return Array.from(map.values());
+      }
+
+      function addCustomSubject(rawName) {
+        const name = (rawName || '').trim();
+        if (!name) return false;
+        if (!Array.isArray(state.subjects)) state.subjects = [];
+        const exists = state.subjects.some(s => s.name === name);
+        if (!exists) {
+          state.subjects.push({
+            id: 'subj-' + Date.now(),
+            name,
+            color: getColorForSubjectName(name, state.subjects.length)
+          });
+          saveState();
+          return true;
+        }
+        return false;
+      }
+
+      function renderSubjectChipsInModal() {
+        const wrap = document.getElementById('tt-subject-chips');
+        if (!wrap) return;
+        const subjects = getAllSubjectsWithFallback();
+        if (subjects.length === 0) {
+          wrap.innerHTML = '';
+          return;
+        }
+        wrap.innerHTML = subjects.map(s => `
+          <button type="button" class="subject-chip" data-pick-subject="${escapeHtml(s.name)}">
+            <span class="subject-dot" style="background:${s.color};"></span>
+            <span>${escapeHtml(s.name)}</span>
+          </button>
+        `).join('');
+      }
+
+      function renderSubjectStatsMiniGraph() {
+        const barEl = document.getElementById('subject-stacked-bar');
+        const listEl = document.getElementById('subject-stats-list');
+        if (!barEl || !listEl) return;
+
+        const subjects = getAllSubjectsWithFallback();
+        const totals = new Map();
+        subjects.forEach(s => totals.set(s.name, { name: s.name, color: s.color, ms: 0 }));
+
+        (state.timetables || []).forEach((t, idx) => {
+          const name = (t.subjectCode || '').trim() || '기타 과목';
+          if (!totals.has(name)) {
+            totals.set(name, { name, color: getColorForSubjectName(name, idx), ms: 0 });
+          }
+          totals.get(name).ms += (t.elapsedMs || 0);
+        });
+
+        const rows = Array.from(totals.values()).sort((a, b) => b.ms - a.ms);
+        const totalMs = rows.reduce((acc, r) => acc + r.ms, 0);
+
+        if (rows.length === 0) {
+          barEl.innerHTML = '';
+          listEl.innerHTML = '<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:12px 0;">시간표나 과목을 추가하면 과목별 학습 비율 그래프가 표시됩니다.</div>';
+          return;
+        }
+
+        if (totalMs > 0) {
+          barEl.innerHTML = rows.filter(r => r.ms > 0).map(r => {
+            const pct = (r.ms / totalMs) * 100;
+            return `<div class="subject-stacked-seg" style="width:${pct.toFixed(2)}%; background:${r.color};" title="${escapeHtml(r.name)} (${Math.round(pct)}%)"></div>`;
+          }).join('');
+        } else {
+          barEl.innerHTML = '';
+        }
+
+        const maxMs = Math.max(1, rows[0].ms);
+        listEl.innerHTML = rows.map(r => {
+          const sharePct = totalMs > 0 ? Math.round((r.ms / totalMs) * 100) : 0;
+          const barPct = totalMs > 0 ? Math.max(4, Math.round((r.ms / maxMs) * 100)) : 0;
+          return `
+            <div class="subject-stat-row">
+              <div class="subject-stat-meta">
+                <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                  <span class="subject-dot" style="background:${r.color};"></span>
+                  <span style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(r.name)}</span>
+                </div>
+                <div class="font-mono" style="color:var(--text-secondary); flex-shrink:0;">
+                  ${formatHMS(r.ms)} <span style="color:var(--text-muted);">(${sharePct}%)</span>
+                </div>
+              </div>
+              <div class="progress-track" style="margin-top:0; height:7px;">
+                <div class="progress-fill" style="width:${r.ms > 0 ? barPct : 0}%; background:${r.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ---------- Wake Lock API ----------
+      let wakeLockSentinel = null;
+
+      function updateWakeLockUI() {
+        const btn = document.getElementById('btn-wake-lock');
+        const label = document.getElementById('wake-lock-label');
+        const iconWrap = document.getElementById('wake-lock-icon-wrap');
+        if (!btn || !label || !iconWrap) return;
+        const active = Boolean(state.wakeLockEnabled);
+        label.textContent = active ? '화면 유지 ON' : '화면 유지 OFF';
+        iconWrap.innerHTML = active ? ICONS.eye : ICONS.eyeOff;
+        btn.style.borderColor = active ? 'rgba(16, 185, 129, 0.5)' : '';
+        btn.style.color = active ? '#10b981' : '';
+      }
+
+      async function applyWakeLock(showFeedback = false) {
+        if (!state.wakeLockEnabled) {
+          if (wakeLockSentinel) {
+            try { await wakeLockSentinel.release(); } catch (e) {}
+            wakeLockSentinel = null;
+          }
+          updateWakeLockUI();
+          return;
+        }
+        if (!('wakeLock' in navigator)) {
+          state.wakeLockEnabled = false;
+          saveState();
+          updateWakeLockUI();
+          if (showFeedback) showToast('현재 브라우저는 화면 꺼짐 방지(Wake Lock)를 지원하지 않습니다.', 'warn');
+          return;
+        }
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+          });
+          updateWakeLockUI();
+          if (showFeedback) showToast('화면 꺼짐 방지(Wake Lock)가 켜졌습니다.', 'success');
+        } catch (err) {
+          state.wakeLockEnabled = false;
+          saveState();
+          updateWakeLockUI();
+          if (showFeedback) showToast('현재 환경에서는 화면 유지 권한이 제한되었습니다.', 'warn');
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.wakeLockEnabled && !wakeLockSentinel) {
+          applyWakeLock(false);
+        }
+      });
+
+      function applyPhoneMode() {
+        document.documentElement.classList.toggle('phone-mode', Boolean(state.phoneMode));
+        const btn = document.getElementById('btn-toggle-phone-mode');
+        if (btn) btn.classList.toggle('off', !state.phoneMode);
+      }
+
+      function updateVibrationToggleUI() {
+        const btn = document.getElementById('btn-toggle-vibration');
+        if (btn) btn.classList.toggle('off', !state.vibrationEnabled);
+      }
+
+      function playTimeAttackFinishAlert() {
+        if (state.soundEnabled) {
+          playChime(523.25, 0.18);
+          setTimeout(() => playChime(659.25, 0.18), 140);
+          setTimeout(() => playChime(783.99, 0.35), 280);
+        }
+        if (state.vibrationEnabled && typeof navigator.vibrate === 'function') {
+          try { navigator.vibrate([200, 90, 200, 90, 320]); } catch (e) {}
+        }
       }
 
       // ---------- Formatting ----------
@@ -2422,6 +2896,7 @@
             </div>
           `;
         }).join('');
+        renderSubjectStatsMiniGraph();
       }
 
       // ---------- Mode 1: Timetable ----------
@@ -2612,12 +3087,37 @@
         document.getElementById('tt-subject-code').value = item ? item.subjectCode : '';
         document.getElementById('tt-details').value = item ? item.details : '';
         targetMinInput.value = item ? item.targetMinutes : 90;
+        renderSubjectChipsInModal();
         modalTt.classList.remove('hidden');
       }
       function closeTimetableModal() {
         modalTt.classList.add('hidden');
       }
 
+      document.getElementById('tt-subject-chips').addEventListener('click', (e) => {
+        const chip = e.target.closest('button[data-pick-subject]');
+        if (!chip) return;
+        document.getElementById('tt-subject-code').value = chip.dataset.pickSubject;
+      });
+      document.getElementById('btn-tt-add-subject').addEventListener('click', () => {
+        const inp = document.getElementById('tt-new-subject-name');
+        const val = inp.value.trim();
+        if (!val) return;
+        addCustomSubject(val);
+        document.getElementById('tt-subject-code').value = val;
+        inp.value = '';
+        renderSubjectChipsInModal();
+        showToast(`"${val}" 과목이 추가되었습니다.`, 'success');
+      });
+      document.getElementById('btn-game-add-subject').addEventListener('click', () => {
+        const inp = document.getElementById('game-new-subject-input');
+        const val = inp.value.trim();
+        if (!val) return;
+        const added = addCustomSubject(val);
+        inp.value = '';
+        renderSubjectStatsMiniGraph();
+        showToast(added ? `"${val}" 과목이 등록되었습니다.` : '이미 등록된 과목입니다.', added ? 'success' : 'info');
+      });
       document.getElementById('btn-add-timetable').addEventListener('click', () => openTimetableModal());
       document.getElementById('btn-close-tt-modal').addEventListener('click', closeTimetableModal);
       document.getElementById('btn-cancel-tt').addEventListener('click', closeTimetableModal);
@@ -2690,6 +3190,12 @@
       <elapsedMs>${Math.floor(t.elapsedMs)}</elapsedMs>
     </item>`).join('');
 
+        const subjectsXml = (state.subjects || []).map(s => `
+    <subject id="${escapeXml(s.id)}">
+      <name>${escapeXml(s.name)}</name>
+      <color>${escapeXml(s.color)}</color>
+    </subject>`).join('');
+
         const taXml = (state.timeAttack.history || []).map(h => `
     <record id="${escapeXml(h.id)}">
       <title>${escapeXml(h.title)}</title>
@@ -2711,6 +3217,8 @@
     <dailyTtCompletedCount>${state.game.dailyTtCompletedCount || 0}</dailyTtCompletedCount>
     <dailyTaCount>${state.game.dailyTaCount || 0}</dailyTaCount>
   </gamification>
+  <subjects>${subjectsXml}
+  </subjects>
   <timetables>${itemsXml}
   </timetables>
   <timeAttackHistory>${taXml}
@@ -2779,6 +3287,13 @@
             const claimedRaw = doc.querySelector('gamification > claimedQuests')?.textContent || '';
             const claimedQuests = claimedRaw ? claimedRaw.split(',').filter(Boolean) : [];
 
+            const loadedSubjects = Array.from(doc.querySelectorAll('subjects > subject')).map((el, idx) => ({
+              id: el.getAttribute('id') || ('subj-xml-' + idx + '-' + Date.now()),
+              name: el.querySelector('name')?.textContent || '',
+              color: el.querySelector('color')?.textContent || SUBJECT_PALETTE[idx % SUBJECT_PALETTE.length]
+            })).filter(s => s.name);
+
+            state.subjects = loadedSubjects;
             state.timetables = loadedTimetables;
             state.timeAttack.history = loadedHistory;
             state.game.bonusExp = bonusExp;
@@ -2877,7 +3392,7 @@
           document.getElementById('ta-ring-wrapper').classList.add('alarm-pulse');
         }
 
-        playChime(920, 0.45);
+        playTimeAttackFinishAlert();
         showToast(`타임어택 ${statusLabel}! 기록 저장 및 +40 EXP 획득`, 'success');
 
         saveState();
@@ -2989,10 +3504,29 @@
         btn.classList.toggle('off', !state.soundEnabled);
       }
 
+      document.getElementById('btn-toggle-phone-mode').addEventListener('click', () => {
+        state.phoneMode = !state.phoneMode;
+        applyPhoneMode();
+        saveState();
+        showToast(state.phoneMode ? '폰 최적화 모드가 켜졌습니다.' : '데스크톱 레이아웃 모드로 전환되었습니다.');
+      });
+
       document.getElementById('btn-toggle-sound').addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
         updateSoundToggleUI();
         saveState();
+      });
+
+      document.getElementById('btn-toggle-vibration').addEventListener('click', () => {
+        state.vibrationEnabled = !state.vibrationEnabled;
+        updateVibrationToggleUI();
+        saveState();
+      });
+
+      document.getElementById('btn-wake-lock').addEventListener('click', async () => {
+        state.wakeLockEnabled = !state.wakeLockEnabled;
+        saveState();
+        await applyWakeLock(true);
       });
 
       document.getElementById('btn-reset-confirm-step').addEventListener('click', () => {
@@ -3046,8 +3580,15 @@
       ensureDailyReset(true);
       buildClockFaceTicks();
       applyTheme();
+      applyPhoneMode();
       updateSoundToggleUI();
+      updateVibrationToggleUI();
+      updateWakeLockUI();
+      if (state.wakeLockEnabled) applyWakeLock(false);
       updateFullscreenUI();
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
       document.getElementById('ta-task-input').value = state.timeAttack.taskName || '';
       document.getElementById('ta-custom-min').value = state.timeAttack.targetMinutes || 20;
       updateTimeAttackDisplay();
