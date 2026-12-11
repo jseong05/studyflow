@@ -1,0 +1,3064 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow — 리퀴드 글래스 학습 대시보드</title>
+
+  <!-- PWA Standalone Meta & Inline App Icon -->
+  <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="StudyFlow" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M32 14l4.5 13.5L50 32l-13.5 4.5L32 50l-4.5-13.5L14 32l13.5-4.5z' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M32 14l4.5 13.5L50 32l-13.5 4.5L32 50l-4.5-13.5L14 32l13.5-4.5z' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Fonts: Pretendard & JetBrains Mono (system font fallbacks included) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+
+  <style>
+    :root {
+      --bg-base: #eef2f9;
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-bg-strong: rgba(255, 255, 255, 0.9);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-border-subtle: rgba(15, 23, 42, 0.1);
+      --glass-shadow: 0 12px 40px -8px rgba(31, 41, 55, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+      --pill-bg: rgba(255, 255, 255, 0.92);
+      --pill-shadow: 0 4px 16px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --clock-face: rgba(255, 255, 255, 0.72);
+      --clock-tick: rgba(15, 23, 42, 0.25);
+      --clock-tick-major: rgba(15, 23, 42, 0.75);
+      --accent-primary: #4f46e5;
+      --accent-secondary: #06b6d4;
+      --surface-btn: rgba(255, 255, 255, 0.55);
+      --surface-btn-hover: rgba(255, 255, 255, 0.82);
+      --surface-input: rgba(255, 255, 255, 0.65);
+      --track-bg: rgba(15, 23, 42, 0.1);
+    }
+
+    html.dark {
+      --bg-base: #070b14;
+      --glass-bg: rgba(17, 25, 40, 0.64);
+      --glass-bg-strong: rgba(20, 29, 47, 0.92);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-border-subtle: rgba(255, 255, 255, 0.1);
+      --glass-shadow: 0 16px 48px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+      --pill-bg: rgba(255, 255, 255, 0.14);
+      --pill-shadow: 0 4px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --clock-face: rgba(15, 23, 42, 0.68);
+      --clock-tick: rgba(255, 255, 255, 0.2);
+      --clock-tick-major: rgba(255, 255, 255, 0.75);
+      --accent-primary: #818cf8;
+      --accent-secondary: #22d3ee;
+      --surface-btn: rgba(255, 255, 255, 0.1);
+      --surface-btn-hover: rgba(255, 255, 255, 0.18);
+      --surface-input: rgba(0, 0, 0, 0.28);
+      --track-bg: rgba(255, 255, 255, 0.1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    /* Ambient Mesh Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(90px);
+      opacity: 0.48;
+    }
+
+    html.dark .ambient-orb-1 {
+      width: 520px; height: 520px; top: -120px; left: -80px;
+      background: radial-gradient(circle, rgba(79, 70, 229, 0.55), transparent 70%);
+    }
+    html.dark .ambient-orb-2 {
+      width: 580px; height: 580px; bottom: -160px; right: -100px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.42), transparent 70%);
+    }
+    html.dark .ambient-orb-3 {
+      width: 400px; height: 400px; top: 40%; left: 45%;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.28), transparent 70%);
+    }
+    html:not(.dark) .ambient-orb-1 {
+      width: 540px; height: 540px; top: -140px; left: -100px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.32), transparent 70%);
+    }
+    html:not(.dark) .ambient-orb-2 {
+      width: 600px; height: 600px; bottom: -160px; right: -80px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.28), transparent 70%);
+    }
+    html:not(.dark) .ambient-orb-3 {
+      width: 400px; height: 400px; top: 35%; left: 40%;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.18), transparent 70%);
+    }
+
+    /* Liquid Glass Surfaces */
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .liquid-glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--glass-border-subtle);
+      box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Intro / Onboarding Overlay (PWA Splash Feel) */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(7, 11, 20, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    html:not(.dark) .intro-overlay {
+      background: rgba(238, 242, 249, 0.78);
+    }
+
+    .intro-overlay.fade-out {
+      opacity: 0;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+
+    .intro-card {
+      width: 100%;
+      max-width: 680px;
+      border-radius: 32px;
+      padding: 36px 32px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 32px 80px -16px rgba(0, 0, 0, 0.45);
+    }
+
+    .splash-emblem {
+      width: 72px;
+      height: 72px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 16px 36px -6px rgba(99, 102, 241, 0.55);
+    }
+
+    .intro-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--accent-primary);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .intro-title {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+    }
+
+    .intro-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 500px;
+    }
+
+    .intro-features {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      text-align: left;
+    }
+
+    .intro-feature-item {
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--surface-btn);
+      border: 1px solid var(--glass-border-subtle);
+    }
+
+    .intro-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    /* Dashboard Shell: Auto-sizing when not fullscreen; locked 100vh in fullscreen */
+    .dashboard-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1680px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 820px) {
+      .dashboard-shell {
+        padding: 20px;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 20px;
+      }
+    }
+
+    html:fullscreen .dashboard-shell,
+    html:-webkit-full-screen .dashboard-shell {
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 100%;
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 820px) {
+      .sidebar {
+        width: 300px;
+      }
+    }
+
+    @media (min-width: 1180px) {
+      .sidebar {
+        width: 340px;
+      }
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #6366f1, #22d3ee);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 8px 18px -4px rgba(99, 102, 241, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 600;
+      border-radius: 14px;
+      transition: background-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-glass {
+      padding: 8px 13px;
+      font-size: 12px;
+      background: var(--surface-btn);
+      border: 1px solid var(--glass-border-subtle);
+    }
+
+    .btn-glass:hover {
+      background: var(--surface-btn-hover);
+    }
+
+    .btn-primary {
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 6px 18px -4px rgba(79, 70, 229, 0.45);
+    }
+
+    .btn-primary:hover {
+      background: #6366f1;
+    }
+
+    .btn-amber {
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #f59e0b;
+      color: #ffffff;
+      box-shadow: 0 6px 18px -4px rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-danger {
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #e11d48;
+      color: #ffffff;
+      box-shadow: 0 6px 18px -4px rgba(225, 29, 72, 0.45);
+    }
+
+    .btn-danger:hover {
+      background: #f43f5e;
+    }
+
+    .btn-emerald {
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.18);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-icon {
+      padding: 7px;
+      border-radius: 10px;
+      color: var(--text-secondary);
+    }
+
+    .btn-icon:hover {
+      background: var(--surface-btn);
+      color: var(--text-primary);
+    }
+
+    .btn-icon.danger {
+      color: #f43f5e;
+    }
+
+    .btn-icon.danger:hover {
+      background: rgba(244, 63, 94, 0.15);
+    }
+
+    /* Analog Clock */
+    .clock-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0;
+    }
+
+    .analog-clock-frame {
+      width: 205px;
+      height: 205px;
+      border-radius: 9999px;
+      background: var(--clock-face);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .analog-clock-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .digital-clock {
+      margin-top: 14px;
+      font-size: 31px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-align: center;
+      background: linear-gradient(90deg, #6366f1, #0ea5e9, #22d3ee);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .digital-date {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .level-pill {
+      padding: 5px 11px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.16);
+      color: var(--accent-primary);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      white-space: nowrap;
+    }
+
+    /* Main Column */
+    .main-column {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-nav-wrap {
+      display: flex;
+      justify-content: center;
+      padding-top: 2px;
+    }
+
+    /* Liquid Glass Sliding Segmented Control */
+    .segment-container {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 5px;
+      border-radius: 9999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .segment-indicator {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc((100% - 10px) / 3);
+      border-radius: 9999px;
+      background: var(--pill-bg);
+      box-shadow: var(--pill-shadow);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .segment-btn {
+      position: relative;
+      z-index: 1;
+      padding: 10px 10px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text-muted);
+      transition: color 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .segment-btn.active {
+      color: var(--text-primary);
+    }
+
+    /* Center Viewport (Auto-sizing when not fullscreen; scrollable inside fullscreen) */
+    .main-panel {
+      flex: 1;
+      border-radius: 24px;
+      padding: 20px;
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    html:fullscreen .main-panel,
+    html:-webkit-full-screen .main-panel {
+      overflow-y: auto;
+    }
+
+    .view-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .view-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .view-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .view-subtitle {
+      margin: 4px 0 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .badge-emerald {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .badge-sky {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: rgba(14, 165, 233, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(14, 165, 233, 0.28);
+    }
+
+    .badge-amber {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Timetable Cards */
+    .tt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tt-card {
+      border-radius: 22px;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .tt-card.completed {
+      opacity: 0.82;
+    }
+
+    .tt-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .tt-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 2px solid var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      transition: all 0.2s ease;
+    }
+
+    .tt-check.checked {
+      background: #10b981;
+      border-color: #10b981;
+    }
+
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .status-idle {
+      background: rgba(100, 116, 139, 0.15);
+      color: var(--text-secondary);
+      border-color: rgba(100, 116, 139, 0.22);
+    }
+
+    .status-running {
+      background: rgba(99, 102, 241, 0.2);
+      color: var(--accent-primary);
+      border-color: rgba(99, 102, 241, 0.35);
+    }
+
+    .status-done {
+      background: rgba(16, 185, 129, 0.16);
+      color: #10b981;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .tt-center {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .tt-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tt-time-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: rgba(99, 102, 241, 0.14);
+      color: var(--accent-primary);
+    }
+
+    .tt-subject {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .tt-subject.strike {
+      text-decoration: line-through;
+      opacity: 0.7;
+    }
+
+    .tt-target {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .tt-details {
+      margin: 5px 0 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--track-bg);
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #6366f1, #22d3ee);
+      transition: width 0.3s ease;
+    }
+
+    .tt-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sw-readout {
+      padding: 7px 12px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--surface-input);
+      border: 1px solid var(--glass-border-subtle);
+    }
+
+    /* Grids for Mode 2 & Mode 3 */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      flex: 1;
+    }
+
+    @media (min-width: 1024px) {
+      .split-grid-ta {
+        grid-template-columns: 7fr 5fr;
+      }
+      .split-grid-game {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .panel-box {
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      background: var(--surface-input);
+      border: 1px solid var(--glass-border-subtle);
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+    }
+
+    .time-picker-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Time Attack Ring */
+    .ta-ring-box {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ta-ring-box svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ta-ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ta-presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .ta-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .ta-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: 360px;
+    }
+
+    .ta-history-item {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface-btn);
+      border: 1px solid var(--glass-border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Game Mode */
+    .pixel-stage-box {
+      width: 184px;
+      height: 184px;
+      margin: 0 auto;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.12), rgba(16, 185, 129, 0.12));
+      border: 1px solid var(--glass-border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pixel-float {
+      width: 136px;
+      height: 136px;
+      animation: pixelFloat 2.8s ease-in-out infinite;
+    }
+
+    .quest-item {
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--surface-btn);
+      border: 1px solid var(--glass-border-subtle);
+    }
+
+    .quest-item.done {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.32);
+    }
+
+    /* Bottom Footer Bar: Date/Time + Typewriter Quote + Utilities */
+    .bottom-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bottom-info-cluster {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-datetime-pill {
+      padding: 8px 13px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .footer-quote-pill {
+      flex: 1;
+      min-width: 210px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .quote-text-wrap {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .type-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 13px;
+      background: var(--accent-secondary);
+      margin-left: 2px;
+      vertical-align: middle;
+      animation: blinkCursor 0.85s steps(1) infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    .bottom-utilities {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .util-btn {
+      padding: 8px 14px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.15s ease;
+    }
+
+    .util-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.58);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.top-confirm {
+      z-index: 80;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .theme-choice-btn {
+      padding: 10px 8px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--glass-border-subtle);
+      background: var(--surface-btn);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .theme-choice-btn.selected {
+      background: #4f46e5;
+      color: #ffffff;
+      border-color: #6366f1;
+    }
+
+    .sound-switch {
+      width: 46px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #4f46e5;
+      position: relative;
+      transition: background-color 0.2s ease;
+    }
+
+    .sound-switch.off {
+      background: rgba(148, 163, 184, 0.4);
+    }
+
+    .sound-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+      transform: translateX(22px);
+    }
+
+    .sound-switch.off .sound-knob {
+      transform: translateX(0);
+    }
+
+    /* About Box */
+    .about-card {
+      border-radius: 16px;
+      padding: 14px;
+      background: var(--surface-btn);
+      border: 1px solid var(--glass-border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 10px 16px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(12px);
+      transition: all 0.28s ease;
+    }
+
+    @keyframes pixelFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(0.98); opacity: 0.85; }
+      50% { transform: scale(1.02); opacity: 1; }
+    }
+
+    .alarm-pulse {
+      animation: pulseRing 1s ease-in-out infinite;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+  </style>
+</head>
+<body>
+  <!-- Ambient Background -->
+  <div class="ambient-bg">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+    <div class="ambient-orb ambient-orb-3"></div>
+  </div>
+
+  <!-- ==================== INTRO / PWA SPLASH OVERLAY (First Visit Only) ==================== -->
+  <div id="intro-overlay" class="intro-overlay hidden">
+    <div class="liquid-glass-strong intro-card">
+      <div class="splash-emblem">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+      </div>
+
+      <span class="intro-badge">StudyFlow · PWA Liquid Glass Edition</span>
+
+      <div>
+        <h2 class="intro-title">몰입의 리듬을 설계하는<br />올인원 학습 대시보드</h2>
+        <p class="intro-desc" style="margin-top:10px;">
+          밀리초(ms) 정밀 시계, 과목별 시간표 스톱워치, 타임어택 집중 타이머, 그리고 성장형 퀘스트를 하나의 독립된 웹 앱에서 경험해 보세요.
+        </p>
+      </div>
+
+      <div class="intro-features">
+        <div class="intro-feature-item">
+          <div style="font-size:13px; font-weight:700; margin-bottom:4px;">⏱️ 시간표 & 스톱워치</div>
+          <div style="font-size:12px; color:var(--text-muted); line-height:1.45;">타임 피커 기반 일정 등록과 과목별 개별 측정 및 XML 백업 지원</div>
+        </div>
+        <div class="intro-feature-item">
+          <div style="font-size:13px; font-weight:700; margin-bottom:4px;">🔥 타임어택 모드</div>
+          <div style="font-size:12px; color:var(--text-muted); line-height:1.45;">목표 제한 시간 카운트다운과 자동 완주 기록 저장</div>
+        </div>
+        <div class="intro-feature-item">
+          <div style="font-size:13px; font-weight:700; margin-bottom:4px;">🌱 성장 게이미피케이션</div>
+          <div style="font-size:12px; color:var(--text-muted); line-height:1.45;">공부 시간과 퀘스트 달성에 따라 진화하는 픽셀 캐릭터</div>
+        </div>
+      </div>
+
+      <div class="intro-actions">
+        <button id="btn-intro-start-empty" type="button" class="btn btn-primary" style="padding:12px 22px; font-size:14px;">
+          빈 시간표로 시작하기
+        </button>
+        <button id="btn-intro-start-sample" type="button" class="btn btn-glass" style="padding:12px 20px; font-size:14px;">
+          예시 시간표 채우고 시작하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Responsive Dashboard Shell -->
+  <div class="dashboard-shell">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar liquid-glass">
+      <div class="sidebar-header">
+        <div class="brand-box">
+          <div class="brand-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          </div>
+          <div>
+            <h1 class="brand-title">StudyFlow</h1>
+            <p class="brand-sub">MLM Team · Hydrogen</p>
+          </div>
+        </div>
+        <button id="btn-open-settings" type="button" class="btn btn-glass" title="설정">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>설정</span>
+        </button>
+      </div>
+
+      <!-- Analog Clock (Material Style + Smooth Sweep Second + ms Sub-dial) -->
+      <div class="clock-section">
+        <div class="analog-clock-frame">
+          <svg id="analog-clock-svg" viewBox="0 0 220 220">
+            <defs>
+              <linearGradient id="sweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#6366f1" />
+                <stop offset="100%" stop-color="#06b6d4" />
+              </linearGradient>
+            </defs>
+            <circle cx="110" cy="110" r="102" fill="none" stroke="var(--glass-border-subtle)" stroke-width="1.5" />
+            <g id="clock-ticks"></g>
+
+            <!-- Millisecond Sub-dial -->
+            <g transform="translate(110, 154)">
+              <circle cx="0" cy="0" r="24" fill="rgba(99, 102, 241, 0.09)" stroke="var(--glass-border)" stroke-width="1.2" />
+              <g id="subdial-ticks"></g>
+              <text x="0" y="13" text-anchor="middle" font-size="6.5" font-weight="700" fill="var(--text-muted)" class="font-mono">ms</text>
+              <line id="hand-ms" x1="0" y1="3" x2="0" y2="-19" stroke="#06b6d4" stroke-width="1.6" stroke-linecap="round" />
+              <circle cx="0" cy="0" r="2.2" fill="#06b6d4" />
+            </g>
+
+            <line id="hand-hour" x1="110" y1="110" x2="110" y2="60" stroke="var(--text-primary)" stroke-width="5.5" stroke-linecap="round" />
+            <line id="hand-minute" x1="110" y1="110" x2="110" y2="38" stroke="var(--text-primary)" stroke-width="3.6" stroke-linecap="round" />
+            <g id="hand-second-group">
+              <line x1="110" y1="126" x2="110" y2="26" stroke="url(#sweepGrad)" stroke-width="2" stroke-linecap="round" />
+              <circle cx="110" cy="26" r="2.5" fill="#06b6d4" />
+            </g>
+            <circle cx="110" cy="110" r="5.5" fill="var(--accent-primary)" />
+            <circle cx="110" cy="110" r="2.2" fill="#ffffff" />
+          </svg>
+        </div>
+
+        <div id="digital-clock" class="digital-clock font-mono">00:00:00.00</div>
+        <div id="digital-date" class="digital-date">2026년 12월 11일 (금)</div>
+      </div>
+
+      <div class="sidebar-footer glass-card">
+        <div>
+          <div style="font-size:11px; color:var(--text-muted); font-weight:500;">오늘의 누적 학습</div>
+          <div id="sidebar-total-study" class="font-mono" style="font-size:16px; font-weight:700; margin-top:2px;">00:00:00</div>
+        </div>
+        <span id="sidebar-level-badge" class="level-pill">Lv.1 새싹</span>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-column">
+
+      <!-- TOP CENTER: Liquid Glass Segmented Control -->
+      <header class="top-nav-wrap">
+        <nav class="segment-container" aria-label="모드 전환">
+          <div id="segment-indicator" class="segment-indicator"></div>
+          <button type="button" data-mode="timetable" class="segment-btn active">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h5"/><circle cx="17.5" cy="17.5" r="4.5"/><path d="M17.5 15.5v2l1 1"/></svg>
+            <span>1. 시간표 보기</span>
+          </button>
+          <button type="button" data-mode="timeattack" class="segment-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            <span>2. 타임어택</span>
+          </button>
+          <button type="button" data-mode="game" class="segment-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
+            <span>3. 게임 화면</span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- CENTER MAIN PANEL -->
+      <section class="main-panel liquid-glass">
+
+        <!-- ==================== MODE 1: TIMETABLE ==================== -->
+        <div id="view-timetable" class="view-pane">
+          <div class="view-header">
+            <div>
+              <h2 class="view-title">
+                <span>오늘의 학습 시간표</span>
+                <span id="timetable-progress-pill" class="badge-emerald">0 / 0 완료</span>
+              </h2>
+              <p class="view-subtitle">각 과목별 개별 스톱워치를 측정하고 완료 시 경험치를 획득하세요.</p>
+            </div>
+
+            <div class="toolbar-actions">
+              <button id="btn-add-timetable" type="button" class="btn btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                <span>시간표 등록</span>
+              </button>
+              <button id="btn-clear-timetable" type="button" class="btn btn-glass hidden" style="color:#f43f5e;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+                <span>목록 비우기</span>
+              </button>
+              <button id="btn-export-xml" type="button" class="btn btn-glass">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                <span>XML 저장</span>
+              </button>
+              <button id="btn-import-xml" type="button" class="btn btn-glass">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                <span>XML 불러오기</span>
+              </button>
+              <input id="input-import-xml" type="file" accept=".xml,text/xml" class="hidden" />
+            </div>
+          </div>
+
+          <div id="timetable-list" class="tt-list"></div>
+        </div>
+
+        <!-- ==================== MODE 2: TIME ATTACK ==================== -->
+        <div id="view-timeattack" class="view-pane hidden">
+          <div class="view-header">
+            <div>
+              <h2 class="view-title">타임어택 집중 모드</h2>
+              <p class="view-subtitle">목표 제한 시간 안에 문제나 과제를 완주하면 기록이 자동 저장됩니다.</p>
+            </div>
+            <span id="ta-status-badge" class="badge-sky">대기 중</span>
+          </div>
+
+          <div class="split-grid split-grid-ta">
+            <div class="panel-box glass-card" style="justify-content:space-between;">
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <input id="ta-task-input" type="text" placeholder="목표 과제나 과목명을 입력하세요 (예: 모의고사 1회차)" class="input-field" style="flex:1; min-width:200px;" />
+                <select id="ta-subject-preset" class="input-field" style="width:auto; min-width:150px;">
+                  <option value="">시간표에서 선택...</option>
+                </select>
+              </div>
+
+              <div id="ta-ring-wrapper" class="ta-ring-box">
+                <svg viewBox="0 0 220 220">
+                  <defs>
+                    <linearGradient id="taGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#6366f1" />
+                      <stop offset="100%" stop-color="#06b6d4" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="110" cy="110" r="96" fill="none" stroke="var(--glass-border-subtle)" stroke-width="10" />
+                  <circle id="ta-progress-circle" cx="110" cy="110" r="96" fill="none" stroke="url(#taGrad)" stroke-width="10"
+                    stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0" />
+                </svg>
+                <div class="ta-ring-center">
+                  <span style="font-size:11px; font-weight:600; color:var(--text-muted);">남은 시간</span>
+                  <div id="ta-display" class="font-mono" style="font-size:32px; font-weight:700; margin-top:4px;">20:00.00</div>
+                  <span id="ta-target-label" style="font-size:12px; color:var(--text-muted); margin-top:4px;">목표: 20분</span>
+                </div>
+              </div>
+
+              <div class="ta-presets">
+                <button type="button" data-preset="10" class="btn btn-glass ta-preset-btn">10분</button>
+                <button type="button" data-preset="20" class="btn btn-glass ta-preset-btn">20분</button>
+                <button type="button" data-preset="30" class="btn btn-glass ta-preset-btn">30분</button>
+                <button type="button" data-preset="50" class="btn btn-glass ta-preset-btn">50분</button>
+                <div style="display:flex; align-items:center; gap:5px; margin-left:4px;">
+                  <input id="ta-custom-min" type="number" min="1" max="180" value="20" class="input-field font-mono" style="width:64px; padding:7px 8px; text-align:center;" />
+                  <button id="btn-ta-apply-custom" type="button" class="btn btn-glass">적용</button>
+                </div>
+              </div>
+
+              <div class="ta-controls">
+                <button id="btn-ta-start" type="button" class="btn btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                  <span id="ta-start-label">시작</span>
+                </button>
+                <button id="btn-ta-reset" type="button" class="btn btn-glass" style="padding:9px 15px; font-size:13px;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  <span>리셋</span>
+                </button>
+                <button id="btn-ta-complete" type="button" class="btn btn-emerald">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                  <span>조기 완료</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-box glass-card">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <h3 style="margin:0; font-size:14px; font-weight:700; display:flex; align-items:center; gap:6px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                  <span>타임어택 완료 기록</span>
+                </h3>
+                <span id="ta-history-count" style="font-size:12px; color:var(--text-muted);">0건</span>
+              </div>
+              <div id="ta-history-list" class="ta-history-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== MODE 3: GAME SCREEN ==================== -->
+        <div id="view-game" class="view-pane hidden">
+          <div class="view-header">
+            <div>
+              <h2 class="view-title">학습 성장 가든 & 퀘스트</h2>
+              <p class="view-subtitle">공부 시간과 시간표 완료, 타임어택 완주를 통해 캐릭터를 성장시키세요.</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <div id="game-streak-pill" class="badge-sky" style="display:inline-flex; align-items:center; gap:5px;">
+                <span>🔥</span>
+                <span id="game-streak-text">0일 연속</span>
+              </div>
+              <div id="game-rank-pill" class="badge-amber">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>
+                <span id="game-rank-text">새싹 학습자</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="split-grid split-grid-game">
+            <div class="panel-box glass-card" style="justify-content:space-between;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div>
+                  <span style="font-size:12px; font-weight:600; color:var(--text-muted);">현재 레벨</span>
+                  <div style="display:flex; align-items:baseline; gap:8px; margin-top:2px;">
+                    <span id="game-level-text" style="font-size:24px; font-weight:800;">Lv. 1</span>
+                    <span id="game-stage-name" style="font-size:12px; font-weight:600; color:var(--accent-primary);">1단계 · 신비한 씨앗</span>
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <span style="font-size:12px; font-weight:600; color:var(--text-muted);">누적 경험치</span>
+                  <div id="game-total-exp" class="font-mono" style="font-size:16px; font-weight:700; margin-top:2px;">0 EXP</div>
+                </div>
+              </div>
+
+              <div class="pixel-stage-box">
+                <div id="pixel-avatar-container" class="pixel-float"></div>
+              </div>
+
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600; margin-bottom:6px;">
+                  <span id="game-exp-progress-label">0 / 100 EXP</span>
+                  <span id="game-exp-percent" class="font-mono" style="color:var(--accent-primary);">0%</span>
+                </div>
+                <div class="progress-track" style="height:14px; padding:2px; margin-top:0;">
+                  <div id="game-exp-bar" class="progress-fill" style="width:0%; background:linear-gradient(90deg, #6366f1, #0ea5e9, #10b981);"></div>
+                </div>
+                <p style="font-size:11px; color:var(--text-muted); text-align:center; margin:10px 0 0 0;">
+                  스톱워치 1분당 +10 EXP · 시간표 완료 +50 EXP · 타임어택 완주 +40 EXP
+                </p>
+              </div>
+            </div>
+
+            <div class="panel-box glass-card">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div>
+                  <h3 style="margin:0; font-size:15px; font-weight:700; display:flex; align-items:center; gap:7px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg>
+                    <span>오늘의 퀘스트</span>
+                  </h3>
+                  <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">매일 자정(00:00) 자동 초기화 · 1개 이상 달성 시 스트릭 +1</div>
+                </div>
+                <span id="quest-summary-badge" class="level-pill">0 / 4 달성</span>
+              </div>
+              <div id="quest-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- BOTTOM BAR: Always-on Date/Time + 50-Quote Typewriter + Utilities -->
+      <footer class="bottom-bar">
+        <div class="bottom-info-cluster">
+          <div class="liquid-glass footer-datetime-pill font-mono">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span id="footer-datetime-text">2026.12.11 (금) 12:00:00</span>
+          </div>
+
+          <div class="liquid-glass footer-quote-pill" title="오늘의 학습 명언">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
+            <div class="quote-text-wrap">
+              <span id="quote-typewriter"></span><span class="type-cursor"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-utilities">
+          <button id="btn-quick-theme" type="button" class="liquid-glass util-btn" title="다크/라이트 모드 전환">
+            <span id="quick-theme-icon-wrap" style="display:inline-flex;"></span>
+            <span id="quick-theme-label">다크 모드</span>
+          </button>
+
+          <button id="btn-fullscreen" type="button" class="liquid-glass util-btn" title="전체화면 전환">
+            <span id="fullscreen-icon-wrap" style="display:inline-flex;"></span>
+            <span id="fullscreen-label">전체화면</span>
+          </button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT TIMETABLE (with Time Picker) ==================== -->
+  <div id="modal-timetable" class="modal-backdrop hidden">
+    <div class="liquid-glass-strong modal-card">
+      <div class="modal-header">
+        <h3 id="modal-tt-title">새 시간표 등록</h3>
+        <button id="btn-close-tt-modal" type="button" class="btn-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-timetable">
+        <input type="hidden" id="tt-edit-id" value="" />
+        <div class="form-group">
+          <label class="form-label">학습 시간 (타임 피커)</label>
+          <div class="time-picker-row">
+            <input id="tt-start-time" type="time" required value="09:00" class="input-field font-mono" />
+            <span style="font-weight:700; color:var(--text-muted);">~</span>
+            <input id="tt-end-time" type="time" required value="10:30" class="input-field font-mono" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">과목명 / 코드이름</label>
+          <input id="tt-subject-code" type="text" required placeholder="예: [CS202] 운영체제 핵심 정리" class="input-field" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">상세 내용</label>
+          <input id="tt-details" type="text" placeholder="예: 프로세스 스케줄링 및 데드락 회피" class="input-field" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">목표 시간 (분 · 시간 선택 시 자동 계산)</label>
+          <input id="tt-target-min" type="number" min="5" max="600" value="90" required class="input-field font-mono" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+          <button id="btn-cancel-tt" type="button" class="btn btn-glass">취소</button>
+          <button type="submit" class="btn btn-primary">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMATION (CRUD Delete & Edit Save) ==================== -->
+  <div id="modal-confirm" class="modal-backdrop top-confirm hidden">
+    <div class="liquid-glass-strong modal-card" style="max-width:380px;">
+      <div class="modal-header" style="margin-bottom:10px;">
+        <h3 id="confirm-title">확인</h3>
+        <button id="btn-confirm-close" type="button" class="btn-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p id="confirm-message" style="margin:0 0 18px 0; font-size:13px; line-height:1.55; color:var(--text-secondary);">
+        정말 진행하시겠습니까?
+      </p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button id="btn-confirm-cancel" type="button" class="btn btn-glass">취소</button>
+        <button id="btn-confirm-ok" type="button" class="btn btn-primary">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SETTINGS (with About this App) ==================== -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="liquid-glass-strong modal-card" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="modal-header" style="margin-bottom:0;">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>대시보드 설정</span>
+        </h3>
+        <button id="btn-close-settings" type="button" class="btn-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div>
+        <label class="form-label">테마 모드</label>
+        <div class="theme-grid">
+          <button type="button" data-theme-choice="dark" class="theme-choice-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span>Dark</span>
+          </button>
+          <button type="button" data-theme-choice="light" class="theme-choice-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <span>Light</span>
+          </button>
+          <button type="button" data-theme-choice="auto" class="theme-choice-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+            <span>Auto</span>
+          </button>
+        </div>
+        <p style="font-size:11px; color:var(--text-muted); margin:8px 0 0 0;">
+          * Auto 선택 시 시스템 테마를 따르며, 우측 하단 테마 전환 스위치는 숨겨집니다.
+        </p>
+      </div>
+
+      <div class="glass-card" style="border-radius:16px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <div style="font-size:12px; font-weight:700;">알림 효과음</div>
+          <div style="font-size:11px; color:var(--text-muted);">타임어택 종료 및 퀘스트 달성 시 알림음</div>
+        </div>
+        <button id="btn-toggle-sound" type="button" class="sound-switch">
+          <span id="sound-knob" class="sound-knob"></span>
+        </button>
+      </div>
+
+      <!-- About this App -->
+      <div class="about-card">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:12px; font-weight:700;">About this App</span>
+          <span class="font-mono" style="font-size:11px; color:var(--accent-primary); font-weight:700;">v1.2 PWA</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-secondary); line-height:1.5;">
+          <strong>StudyFlow</strong> — 리퀴드 글래스 학습 대시보드<br />
+          <span>Team: <strong>MLM Team</strong></span> · <span>Collab: <strong>Gemini × Hydrogen</strong></span>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--glass-border-subtle); padding-top:14px; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <div>
+            <div style="font-size:12px; font-weight:700; color:#f43f5e;">데이터 초기화</div>
+            <div style="font-size:11px; color:var(--text-muted);">모든 시간표, 기록, 레벨 데이터를 초기화합니다.</div>
+          </div>
+          <button id="btn-reset-confirm-step" type="button" class="btn" style="padding:7px 12px; font-size:12px; background:rgba(244,63,94,0.16); color:#f43f5e; border:1px solid rgba(244,63,94,0.3);">
+            초기화
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'studyflow_mvp_v1';
+
+      // 50 Study & Focus Quotes for Bottom Typewriter
+      const STUDY_QUOTES = [
+        '성공은 매일 반복한 작은 노력들의 합이다. — 로버트 콜리어',
+        '오늘 걷지 않으면 내일은 뛰어야 한다.',
+        '시작이 반이다. 지금 당장 타이머를 눌러보자.',
+        '집중은 거절의 기술이다. 불필요한 방해를 꺼두자.',
+        '천천히 가더라도 멈추지 않는 것이 중요하다. — 공자',
+        '어제의 나보다 1%만 더 나아가면 충분하다.',
+        '배움에는 끝이 없고, 성장은 매 순간 시작된다.',
+        '꾸준함은 재능을 이기는 가장 조용한 힘이다.',
+        '위대한 일은 충동이 아니라 작은 습관의 연속으로 이루어진다.',
+        '지금 흘린 땀방울이 내일의 자신감을 만든다.',
+        '완벽한 때를 기다리지 마라. 지금이 가장 완벽한 시간이다.',
+        '한 번에 한 문제, 한 번에 한 페이지씩 정복하자.',
+        '목표가 명확하면 길은 자연스럽게 열린다.',
+        '실수는 배움의 증거이며, 포기는 유일한 실패다.',
+        '노력은 배신하지 않는다. 다만 시간이 필요할 뿐이다.',
+        '오늘의 몰입이 미래의 자유를 선물한다.',
+        '작은 성취가 모여 큰 변화를 만든다.',
+        '자신을 믿는 순간 이미 절반은 성공한 것이다.',
+        '깊은 집중의 30분은 산만한 3시간보다 값지다.',
+        '미래를 예측하는 가장 좋은 방법은 미래를 창조하는 것이다.',
+        '고통은 잠깐이지만 성취의 기쁨은 오래 남는다.',
+        '매일 조금씩 쌓인 지식이 당신의 가장 강력한 무기가 된다.',
+        '남과 비교하지 말고 어제의 기록과 경쟁하자.',
+        '어려운 문제일수록 풀었을 때의 성장 폭이 크다.',
+        '지금의 피곤함은 내일 더 강해지기 위한 과정이다.',
+        '계획 없는 목표는 한낱 꿈에 불과하다.',
+        '시간을 관리하는 사람이 결국 자신의 인생을 관리한다.',
+        '배움은 마음의 양식이며, 복습은 소화의 과정이다.',
+        '포기하고 싶을 때 한 번만 더 버텨보자.',
+        '당신의 잠재력은 당신이 생각하는 것보다 훨씬 크다.',
+        '오늘의 1분은 내일의 10분보다 가치가 있다.',
+        '성실함은 언제나 가장 빠른 지름길이다.',
+        '모르는 것을 인정할 때 비로소 진짜 공부가 시작된다.',
+        '작은 습관 하나가 인생의 궤도를 바꾼다.',
+        '꿈을 꾸는 자만이 그 꿈을 이룰 기회를 얻는다.',
+        '실패를 두려워하지 말고, 도전하지 않음을 두려워하라.',
+        '오늘 할 일을 내일로 미루지 않는 것이 승자의 습관이다.',
+        '집중할수록 시간은 더 밀도 있게 흐른다.',
+        '한 걸음의 용기가 천 리 길의 시작이 된다.',
+        '스스로에게 엄격할수록 세상은 당신에게 관대해진다.',
+        '배움의 고통은 잠깐이나, 모름의 아쉬움은 길다.',
+        '지금 이 순간에 온전히 존재하는 것이 최고의 몰입이다.',
+        '목표를 종이에 적는 순간, 막연함은 실행력으로 바뀐다.',
+        '휴식도 전략이다. 쉬고 나면 더 멀리 갈 수 있다.',
+        '오늘 완료한 시간표 한 줄이 내일의 실력이 된다.',
+        '어둠이 깊을수록 별은 더 밝게 빛난다.',
+        '지름길은 없지만, 바른길은 분명히 있다.',
+        '당신의 노력을 가장 먼저 알아보는 사람은 바로 미래의 당신이다.',
+        '끝까지 해내는 힘이 결국 모든 차이를 만든다.',
+        '지금 이 1초가 모여 당신의 역사가 된다.'
+      ];
+
+      const ICONS = {
+        check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+        pause: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
+        timer: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>',
+        pencil: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+        trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+        x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+        moon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+        sun: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+        maximize: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>',
+        minimize: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>'
+      };
+
+      const SAMPLE_TIMETABLES = [
+        {
+          id: 'tt-sample-1',
+          timeRange: '09:00 - 10:30',
+          subjectCode: '[CS101] 알고리즘 심화',
+          details: '그래프 탐색(BFS/DFS) 및 최단 경로 문제 풀이',
+          targetMinutes: 90,
+          completed: false,
+          rewarded: false,
+          elapsedMs: 0
+        },
+        {
+          id: 'tt-sample-2',
+          timeRange: '11:00 - 12:30',
+          subjectCode: '[MATH204] 선형대수학',
+          details: '고유값 분해(Eigenvalue)와 특이값 분해 정리',
+          targetMinutes: 90,
+          completed: false,
+          rewarded: false,
+          elapsedMs: 0
+        },
+        {
+          id: 'tt-sample-3',
+          timeRange: '14:00 - 15:00',
+          subjectCode: '[ENG301] 기술 영어 독해',
+          details: 'AI 시스템 아키텍처 논문 초록 및 방법론 정독',
+          targetMinutes: 60,
+          completed: false,
+          rewarded: false,
+          elapsedMs: 0
+        }
+      ];
+
+      function getDateKey(offsetDays = 0) {
+        const d = new Date();
+        if (offsetDays !== 0) d.setDate(d.getDate() + offsetDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function createDefaultState(introSeen = false) {
+        return {
+          introSeen,
+          activeMode: 'timetable',
+          themeMode: 'dark',
+          soundEnabled: true,
+          timetables: [],
+          timeAttack: {
+            targetMinutes: 20,
+            remainingMs: 20 * 60 * 1000,
+            taskName: '',
+            history: []
+          },
+          game: {
+            bonusExp: 0,
+            claimedQuests: [],
+            dailyDate: getDateKey(0),
+            dailyStudyMs: 0,
+            dailyTtCompletedCount: 0,
+            dailyTaCount: 0,
+            streakCount: 0,
+            lastStreakDate: ''
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState(false);
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState(true);
+          return {
+            ...def,
+            ...parsed,
+            introSeen: parsed.introSeen !== undefined ? Boolean(parsed.introSeen) : true,
+            timeAttack: { ...def.timeAttack, ...(parsed.timeAttack || {}) },
+            game: { ...def.game, ...(parsed.game || {}) },
+            timetables: Array.isArray(parsed.timetables) ? parsed.timetables : []
+          };
+        } catch (e) {
+          return createDefaultState(false);
+        }
+      }
+
+      let state = loadState();
+      const runningStopwatches = {};
+      let taIntervalRunning = false;
+      let taLastTick = 0;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function ensureDailyReset(silent = false) {
+        const today = getDateKey(0);
+        const yesterday = getDateKey(-1);
+        if (state.game.dailyDate !== today) {
+          if (state.game.lastStreakDate && state.game.lastStreakDate !== today && state.game.lastStreakDate !== yesterday) {
+            state.game.streakCount = 0;
+          }
+          state.game.dailyDate = today;
+          state.game.dailyStudyMs = 0;
+          state.game.dailyTtCompletedCount = 0;
+          state.game.dailyTaCount = 0;
+          state.game.claimedQuests = [];
+          saveState();
+          if (!silent) {
+            showToast('자정이 지나 오늘의 퀘스트가 새로 초기화되었습니다!', 'info');
+            if (state.activeMode === 'game') renderGameMode();
+          }
+        }
+      }
+
+      // ---------- Bottom Typewriter (50 Quotes) ----------
+      const quoteEl = document.getElementById('quote-typewriter');
+      let quoteIndex = Math.floor(Math.random() * STUDY_QUOTES.length);
+      let charPos = 0;
+      let isDeletingQuote = false;
+
+      function stepQuoteTypewriter() {
+        const currentQuote = STUDY_QUOTES[quoteIndex];
+        if (!isDeletingQuote) {
+          charPos++;
+          quoteEl.textContent = currentQuote.slice(0, charPos);
+          if (charPos >= currentQuote.length) {
+            isDeletingQuote = true;
+            setTimeout(stepQuoteTypewriter, 3200);
+            return;
+          }
+          setTimeout(stepQuoteTypewriter, 52);
+        } else {
+          charPos--;
+          quoteEl.textContent = currentQuote.slice(0, charPos);
+          if (charPos <= 0) {
+            isDeletingQuote = false;
+            quoteIndex = (quoteIndex + 1) % STUDY_QUOTES.length;
+            setTimeout(stepQuoteTypewriter, 450);
+            return;
+          }
+          setTimeout(stepQuoteTypewriter, 24);
+        }
+      }
+
+      // ---------- Reusable Confirmation Modal ----------
+      let pendingConfirmCallback = null;
+      const modalConfirm = document.getElementById('modal-confirm');
+
+      function openConfirmModal({ title, message, confirmText = '확인', isDanger = false, onConfirm }) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        const okBtn = document.getElementById('btn-confirm-ok');
+        okBtn.textContent = confirmText;
+        okBtn.className = `btn ${isDanger ? 'btn-danger' : 'btn-primary'}`;
+        pendingConfirmCallback = onConfirm;
+        modalConfirm.classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        modalConfirm.classList.add('hidden');
+        pendingConfirmCallback = null;
+      }
+
+      document.getElementById('btn-confirm-close').addEventListener('click', closeConfirmModal);
+      document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        const cb = pendingConfirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+
+      // ---------- Intro Screen Logic ----------
+      const introOverlay = document.getElementById('intro-overlay');
+
+      function showIntroIfNeeded() {
+        if (!state.introSeen) {
+          introOverlay.classList.remove('hidden', 'fade-out');
+        } else {
+          introOverlay.classList.add('hidden');
+        }
+      }
+
+      function dismissIntro(withSample) {
+        if (withSample) {
+          state.timetables = JSON.parse(JSON.stringify(SAMPLE_TIMETABLES));
+          showToast('예시 시간표 3개가 등록되었습니다.', 'success');
+        } else {
+          state.timetables = [];
+          showToast('빈 시간표로 시작합니다. 일정을 등록해 보세요!');
+        }
+        state.introSeen = true;
+        saveState();
+        renderTimetable();
+        introOverlay.classList.add('fade-out');
+        setTimeout(() => {
+          introOverlay.classList.add('hidden');
+        }, 400);
+      }
+
+      document.getElementById('btn-intro-start-empty').addEventListener('click', () => dismissIntro(false));
+      document.getElementById('btn-intro-start-sample').addEventListener('click', () => dismissIntro(true));
+
+      // ---------- Toast & Audio ----------
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const bgMap = {
+          info: 'rgba(15, 23, 42, 0.92)',
+          success: 'rgba(5, 150, 105, 0.95)',
+          warn: 'rgba(217, 119, 6, 0.95)',
+          error: 'rgba(225, 29, 72, 0.95)'
+        };
+        toast.className = 'toast';
+        toast.style.background = bgMap[type] || bgMap.info;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-8px)';
+          setTimeout(() => toast.remove(), 280);
+        }, 3000);
+      }
+
+      function playChime(freq = 660, duration = 0.25) {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.25, ctx.currentTime + duration * 0.6);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      // ---------- Formatting ----------
+      function formatHMSms(ms) {
+        const safe = Math.max(0, Math.floor(ms));
+        const hours = Math.floor(safe / 3600000);
+        const mins = Math.floor((safe % 3600000) / 60000);
+        const secs = Math.floor((safe % 60000) / 1000);
+        const centis = Math.floor((safe % 1000) / 10);
+        return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(centis).padStart(2, '0')}`;
+      }
+
+      function formatMSms(ms) {
+        const safe = Math.max(0, Math.floor(ms));
+        const totalMins = Math.floor(safe / 60000);
+        const secs = Math.floor((safe % 60000) / 1000);
+        const centis = Math.floor((safe % 1000) / 10);
+        return `${String(totalMins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(centis).padStart(2, '0')}`;
+      }
+
+      function formatHMS(ms) {
+        const safe = Math.max(0, Math.floor(ms));
+        const hours = Math.floor(safe / 3600000);
+        const mins = Math.floor((safe % 3600000) / 60000);
+        const secs = Math.floor((safe % 60000) / 1000);
+        return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ---------- Theme Management ----------
+      const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function applyTheme() {
+        const htmlEl = document.documentElement;
+        let isDark = true;
+        if (state.themeMode === 'auto') {
+          isDark = systemDarkQuery.matches;
+        } else {
+          isDark = state.themeMode === 'dark';
+        }
+        htmlEl.classList.toggle('dark', isDark);
+
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) themeMeta.setAttribute('content', isDark ? '#070b14' : '#eef2f9');
+
+        const quickBtn = document.getElementById('btn-quick-theme');
+        const quickLabel = document.getElementById('quick-theme-label');
+        const quickIconWrap = document.getElementById('quick-theme-icon-wrap');
+
+        if (state.themeMode === 'auto') {
+          quickBtn.classList.add('hidden');
+        } else {
+          quickBtn.classList.remove('hidden');
+          quickLabel.textContent = isDark ? '다크 모드' : '라이트 모드';
+          quickIconWrap.innerHTML = isDark ? ICONS.moon : ICONS.sun;
+        }
+
+        document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.themeChoice === state.themeMode);
+        });
+      }
+
+      systemDarkQuery.addEventListener('change', () => {
+        if (state.themeMode === 'auto') applyTheme();
+      });
+
+      // ---------- Analog & Digital Clock + Always-On Footer Date/Time ----------
+      function buildClockFaceTicks() {
+        const ticksGroup = document.getElementById('clock-ticks');
+        for (let i = 0; i < 60; i++) {
+          const isMajor = i % 5 === 0;
+          const angle = i * 6;
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', '110');
+          line.setAttribute('y1', isMajor ? '13' : '16');
+          line.setAttribute('x2', '110');
+          line.setAttribute('y2', isMajor ? '22' : '20');
+          line.setAttribute('stroke', isMajor ? 'var(--clock-tick-major)' : 'var(--clock-tick)');
+          line.setAttribute('stroke-width', isMajor ? '2.2' : '1');
+          line.setAttribute('stroke-linecap', 'round');
+          line.setAttribute('transform', `rotate(${angle} 110 110)`);
+          ticksGroup.appendChild(line);
+        }
+
+        const subTicks = document.getElementById('subdial-ticks');
+        for (let i = 0; i < 10; i++) {
+          const angle = i * 36;
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', '0');
+          line.setAttribute('y1', '-22');
+          line.setAttribute('x2', '0');
+          line.setAttribute('y2', '-19');
+          line.setAttribute('stroke', 'var(--clock-tick-major)');
+          line.setAttribute('stroke-width', '1');
+          line.setAttribute('transform', `rotate(${angle})`);
+          subTicks.appendChild(line);
+        }
+      }
+
+      const handHour = document.getElementById('hand-hour');
+      const handMinute = document.getElementById('hand-minute');
+      const handSecondGroup = document.getElementById('hand-second-group');
+      const handMs = document.getElementById('hand-ms');
+      const digitalClockEl = document.getElementById('digital-clock');
+      const digitalDateEl = document.getElementById('digital-date');
+      const footerDatetimeEl = document.getElementById('footer-datetime-text');
+
+      const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
+      let lastDateStr = '';
+      let lastFooterSecStr = '';
+      let lastPersistTick = 0;
+
+      function animationLoop(nowPerf) {
+        const now = new Date();
+        const ms = now.getMilliseconds();
+        const sec = now.getSeconds();
+        const min = now.getMinutes();
+        const hr = now.getHours();
+
+        const msAngle = (ms / 1000) * 360;
+        const secAngle = ((sec + ms / 1000) / 60) * 360;
+        const minAngle = ((min + (sec + ms / 1000) / 60) / 60) * 360;
+        const hrAngle = (((hr % 12) + min / 60) / 12) * 360;
+
+        handMs.setAttribute('transform', `rotate(${msAngle})`);
+        handSecondGroup.setAttribute('transform', `rotate(${secAngle} 110 110)`);
+        handMinute.setAttribute('transform', `rotate(${minAngle} 110 110)`);
+        handHour.setAttribute('transform', `rotate(${hrAngle} 110 110)`);
+
+        const hh = String(hr).padStart(2, '0');
+        const mm = String(min).padStart(2, '0');
+        const ss = String(sec).padStart(2, '0');
+        const centis = String(Math.floor(ms / 10)).padStart(2, '0');
+        digitalClockEl.textContent = `${hh}:${mm}:${ss}.${centis}`;
+
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        const wd = WEEKDAYS_KO[now.getDay()];
+
+        const dateStr = `${y}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${wd})`;
+        if (dateStr !== lastDateStr) {
+          lastDateStr = dateStr;
+          digitalDateEl.textContent = dateStr;
+        }
+
+        const footerSecStr = `${y}.${m}.${d} (${wd}) ${hh}:${mm}:${ss}`;
+        if (footerSecStr !== lastFooterSecStr) {
+          lastFooterSecStr = footerSecStr;
+          footerDatetimeEl.textContent = footerSecStr;
+          ensureDailyReset(false);
+        }
+
+        const nowMs = Date.now();
+        let anyStopwatchRunning = false;
+        for (const id of Object.keys(runningStopwatches)) {
+          anyStopwatchRunning = true;
+          const delta = nowMs - runningStopwatches[id];
+          runningStopwatches[id] = nowMs;
+          const item = state.timetables.find(t => t.id === id);
+          if (item) {
+            item.elapsedMs += delta;
+            state.game.dailyStudyMs = (state.game.dailyStudyMs || 0) + delta;
+            const timeEl = document.getElementById(`sw-time-${id}`);
+            if (timeEl) timeEl.textContent = formatHMSms(item.elapsedMs);
+            const progEl = document.getElementById(`tt-prog-${id}`);
+            if (progEl && item.targetMinutes > 0) {
+              const pct = Math.min(100, (item.elapsedMs / (item.targetMinutes * 60000)) * 100);
+              progEl.style.width = `${pct.toFixed(1)}%`;
+            }
+          }
+        }
+
+        if (taIntervalRunning) {
+          const delta = nowMs - taLastTick;
+          taLastTick = nowMs;
+          state.timeAttack.remainingMs = Math.max(0, state.timeAttack.remainingMs - delta);
+          updateTimeAttackDisplay();
+
+          if (state.timeAttack.remainingMs <= 0) {
+            finishTimeAttack('완료 (시간 종료)');
+          }
+        }
+
+        if (anyStopwatchRunning || taIntervalRunning) {
+          updateSidebarSummary();
+          if (nowPerf - lastPersistTick > 1000) {
+            lastPersistTick = nowPerf;
+            saveState();
+            if (state.activeMode === 'game') renderGameMode();
+          }
+        }
+
+        requestAnimationFrame(animationLoop);
+      }
+
+      // ---------- Mode Switching ----------
+      const MODE_ORDER = ['timetable', 'timeattack', 'game'];
+
+      function switchMode(mode) {
+        if (!MODE_ORDER.includes(mode)) mode = 'timetable';
+        state.activeMode = mode;
+        saveState();
+
+        const idx = MODE_ORDER.indexOf(mode);
+        document.getElementById('segment-indicator').style.transform = `translateX(${idx * 100}%)`;
+
+        document.querySelectorAll('.segment-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === mode);
+        });
+
+        document.getElementById('view-timetable').classList.toggle('hidden', mode !== 'timetable');
+        document.getElementById('view-timeattack').classList.toggle('hidden', mode !== 'timeattack');
+        document.getElementById('view-game').classList.toggle('hidden', mode !== 'game');
+
+        if (mode === 'timeattack') populateTimeAttackSubjectDropdown();
+        if (mode === 'game') renderGameMode();
+      }
+
+      // ---------- Gamification Engine ----------
+      function getTotalStudyMs() {
+        const ttMs = state.timetables.reduce((acc, item) => acc + (item.elapsedMs || 0), 0);
+        const taMs = (state.timeAttack.history || []).reduce((acc, h) => acc + (h.actualMs || 0), 0);
+        return ttMs + taMs;
+      }
+
+      function computeExpAndLevel() {
+        const totalStudyMs = getTotalStudyMs();
+        const studyExp = Math.floor(totalStudyMs / 60000) * 10;
+        const totalExp = studyExp + (state.game.bonusExp || 0);
+
+        let level = 1;
+        let remaining = totalExp;
+        let needed = 100;
+        while (remaining >= needed) {
+          remaining -= needed;
+          level++;
+          needed = level * 100;
+        }
+        return { level, currentExp: remaining, neededExp: needed, totalExp, totalStudyMs };
+      }
+
+      function getRankTitle(level) {
+        if (level >= 15) return '그랜드 스칼라';
+        if (level >= 10) return '시간의 마스터';
+        if (level >= 6) return '지식의 연금술사';
+        if (level >= 3) return '집중의 탐험가';
+        return '새싹 학습자';
+      }
+
+      function getStageInfo(level) {
+        if (level >= 15) return { stage: 5, name: '5단계 · 황금빛 수호수' };
+        if (level >= 10) return { stage: 4, name: '4단계 · 크리스탈 성목' };
+        if (level >= 6) return { stage: 3, name: '3단계 · 만개한 지혜나무' };
+        if (level >= 3) return { stage: 2, name: '2단계 · 푸른 새싹 묘목' };
+        return { stage: 1, name: '1단계 · 신비한 씨앗' };
+      }
+
+      function getPixelAvatarSVG(stage) {
+        const pot = `
+          <rect x="5" y="12" width="6" height="3" fill="#b45309"/>
+          <rect x="4" y="11" width="8" height="1" fill="#d97706"/>
+          <rect x="6" y="13" width="4" height="1" fill="#92400e"/>
+        `;
+        if (stage === 1) {
+          return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" style="width:100%;height:100%;">
+            ${pot}
+            <rect x="7" y="9" width="2" height="2" fill="#22c55e"/>
+            <rect x="6" y="8" width="1" height="1" fill="#4ade80"/>
+            <rect x="9" y="8" width="1" height="1" fill="#4ade80"/>
+          </svg>`;
+        }
+        if (stage === 2) {
+          return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" style="width:100%;height:100%;">
+            ${pot}
+            <rect x="7" y="7" width="2" height="4" fill="#16a34a"/>
+            <rect x="4" y="6" width="3" height="2" fill="#4ade80"/>
+            <rect x="9" y="5" width="3" height="2" fill="#22c55e"/>
+            <rect x="6" y="4" width="4" height="2" fill="#86efac"/>
+          </svg>`;
+        }
+        if (stage === 3) {
+          return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" style="width:100%;height:100%;">
+            ${pot}
+            <rect x="7" y="7" width="2" height="4" fill="#78350f"/>
+            <rect x="4" y="4" width="8" height="4" fill="#16a34a"/>
+            <rect x="5" y="2" width="6" height="3" fill="#22c55e"/>
+            <rect x="5" y="4" width="1" height="1" fill="#f43f5e"/>
+            <rect x="10" y="3" width="1" height="1" fill="#fbbf24"/>
+            <rect x="7" y="6" width="1" height="1" fill="#f43f5e"/>
+          </svg>`;
+        }
+        if (stage === 4) {
+          return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" style="width:100%;height:100%;">
+            ${pot}
+            <rect x="7" y="7" width="2" height="4" fill="#4f46e5"/>
+            <rect x="3" y="4" width="10" height="4" fill="#06b6d4"/>
+            <rect x="5" y="2" width="6" height="3" fill="#38bdf8"/>
+            <rect x="7" y="1" width="2" height="1" fill="#e0f2fe"/>
+            <rect x="2" y="2" width="1" height="1" fill="#fde047"/>
+            <rect x="13" y="3" width="1" height="1" fill="#fde047"/>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" style="width:100%;height:100%;">
+          ${pot}
+          <rect x="7" y="7" width="2" height="4" fill="#eab308"/>
+          <rect x="3" y="4" width="10" height="4" fill="#f59e0b"/>
+          <rect x="4" y="2" width="8" height="3" fill="#fbbf24"/>
+          <rect x="6" y="1" width="4" height="1" fill="#fef08a"/>
+          <rect x="2" y="1" width="1" height="1" fill="#38bdf8"/>
+          <rect x="13" y="1" width="1" height="1" fill="#38bdf8"/>
+          <rect x="1" y="6" width="1" height="1" fill="#f472b6"/>
+          <rect x="14" y="6" width="1" height="1" fill="#f472b6"/>
+        </svg>`;
+      }
+
+      function evaluateQuests() {
+        ensureDailyReset(true);
+        const dailyMins = Math.floor((state.game.dailyStudyMs || 0) / 60000);
+        const dailyTt = state.game.dailyTtCompletedCount || 0;
+        const dailyTa = state.game.dailyTaCount || 0;
+        const quests = [
+          { id: 'q-30m', title: '오늘의 워밍업: 30분 공부하기', current: dailyMins, target: 30, unit: '분', reward: 60 },
+          { id: 'q-60m', title: '오늘의 집중 마라톤: 1시간(60분) 공부하기', current: dailyMins, target: 60, unit: '분', reward: 120 },
+          { id: 'q-tt2', title: '오늘의 계획 실천: 시간표 2개 이상 완료하기', current: dailyTt, target: 2, unit: '개', reward: 100 },
+          { id: 'q-ta1', title: '오늘의 스피드 러너: 타임어택 1회 이상 완주', current: dailyTa, target: 1, unit: '회', reward: 80 }
+        ];
+
+        let newlyClaimed = false;
+        const today = getDateKey(0);
+        const yesterday = getDateKey(-1);
+
+        quests.forEach(q => {
+          if (q.current >= q.target && !state.game.claimedQuests.includes(q.id)) {
+            state.game.claimedQuests.push(q.id);
+            state.game.bonusExp += q.reward;
+            newlyClaimed = true;
+            showToast(`오늘의 퀘스트 달성! "${q.title}" (+${q.reward} EXP)`, 'success');
+            playChime(880, 0.3);
+
+            if (state.game.lastStreakDate !== today) {
+              state.game.streakCount = (state.game.lastStreakDate === yesterday) ? (state.game.streakCount || 0) + 1 : 1;
+              state.game.lastStreakDate = today;
+              showToast(`🔥 ${state.game.streakCount}일 연속 학습 스트릭 달성!`, 'success');
+            }
+          }
+        });
+        if (newlyClaimed) saveState();
+        return quests;
+      }
+
+      function updateSidebarSummary() {
+        const { level, totalStudyMs } = computeExpAndLevel();
+        document.getElementById('sidebar-total-study').textContent = formatHMS(totalStudyMs);
+        document.getElementById('sidebar-level-badge').textContent = `Lv.${level} ${getRankTitle(level).split(' ')[0]}`;
+      }
+
+      function renderGameMode() {
+        const quests = evaluateQuests();
+        const { level, currentExp, neededExp, totalExp } = computeExpAndLevel();
+        const rank = getRankTitle(level);
+        const stageInfo = getStageInfo(level);
+        const pct = Math.min(100, Math.round((currentExp / neededExp) * 100));
+
+        document.getElementById('game-level-text').textContent = `Lv. ${level}`;
+        document.getElementById('game-rank-text').textContent = rank;
+        document.getElementById('game-streak-text').textContent = `${state.game.streakCount || 0}일 연속`;
+        document.getElementById('game-stage-name').textContent = stageInfo.name;
+        document.getElementById('game-total-exp').textContent = `${totalExp.toLocaleString()} EXP`;
+        document.getElementById('game-exp-progress-label').textContent = `${currentExp} / ${neededExp} EXP`;
+        document.getElementById('game-exp-percent').textContent = `${pct}%`;
+        document.getElementById('game-exp-bar').style.width = `${pct}%`;
+        document.getElementById('pixel-avatar-container').innerHTML = getPixelAvatarSVG(stageInfo.stage);
+
+        const doneCount = quests.filter(q => q.current >= q.target).length;
+        document.getElementById('quest-summary-badge').textContent = `${doneCount} / ${quests.length} 달성`;
+
+        const qList = document.getElementById('quest-list');
+        qList.innerHTML = quests.map(q => {
+          const done = q.current >= q.target;
+          const qPct = Math.min(100, Math.round((q.current / q.target) * 100));
+          return `
+            <div class="quest-item ${done ? 'done' : ''}">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                <span style="font-size:13px; font-weight:700; ${done ? 'color:#10b981;' : ''}">${q.title}</span>
+                <span style="font-size:11px; font-weight:700; padding:3px 9px; border-radius:9999px; ${done ? 'background:#10b981; color:#fff;' : 'background:rgba(99,102,241,0.16); color:var(--accent-primary);'}">
+                  ${done ? '달성 완료' : `+${q.reward} EXP`}
+                </span>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="progress-track" style="margin-top:0; height:8px;">
+                  <div class="progress-fill" style="width:${qPct}%; ${done ? 'background:#10b981;' : ''}"></div>
+                </div>
+                <span class="font-mono" style="font-size:11px; font-weight:600; color:var(--text-muted); flex-shrink:0;">${Math.min(q.current, q.target)} / ${q.target}${q.unit}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ---------- Mode 1: Timetable ----------
+      function renderTimetable() {
+        const listEl = document.getElementById('timetable-list');
+        const total = state.timetables.length;
+        const done = state.timetables.filter(t => t.completed).length;
+        document.getElementById('timetable-progress-pill').textContent = `${done} / ${total} 완료`;
+
+        const clearBtn = document.getElementById('btn-clear-timetable');
+        clearBtn.classList.toggle('hidden', total === 0);
+
+        if (total === 0) {
+          listEl.innerHTML = `
+            <div class="glass-card" style="border-radius:22px; padding:44px 20px; text-align:center; color:var(--text-muted); display:flex; flex-direction:column; align-items:center; gap:12px;">
+              <p style="font-size:15px; font-weight:700; color:var(--text-primary); margin:0;">등록된 시간표가 없습니다</p>
+              <p style="font-size:12px; margin:0; max-width:340px;">타임 피커로 오늘의 학습 일정을 직접 추가하거나 XML 백업 파일을 불러올 수 있습니다.</p>
+              <button type="button" data-action="empty-add" class="btn btn-primary" style="margin-top:4px;">
+                + 첫 시간표 등록하기
+              </button>
+            </div>
+          `;
+          updateSidebarSummary();
+          return;
+        }
+
+        listEl.innerHTML = state.timetables.map(item => {
+          const isRunning = Boolean(runningStopwatches[item.id]);
+          const pct = item.targetMinutes > 0 ? Math.min(100, (item.elapsedMs / (item.targetMinutes * 60000)) * 100) : 0;
+          let statusText = '대기 중';
+          let statusClass = 'status-idle';
+          if (item.completed) {
+            statusText = '완료';
+            statusClass = 'status-done';
+          } else if (isRunning) {
+            statusText = '측정 중';
+            statusClass = 'status-running';
+          }
+
+          return `
+            <div class="glass-card tt-card ${item.completed ? 'completed' : ''}">
+              <div class="tt-left">
+                <button type="button" data-action="toggle-complete" data-id="${item.id}"
+                  class="tt-check ${item.completed ? 'checked' : ''}" title="완료 체크">
+                  ${item.completed ? ICONS.check : ''}
+                </button>
+                <span class="status-pill ${statusClass}">${statusText}</span>
+              </div>
+
+              <div class="tt-center">
+                <div class="tt-meta-row">
+                  <span class="tt-time-badge font-mono">${escapeHtml(item.timeRange)}</span>
+                  <h3 class="tt-subject ${item.completed ? 'strike' : ''}">${escapeHtml(item.subjectCode)}</h3>
+                  <span class="tt-target">목표 ${item.targetMinutes}분</span>
+                </div>
+                ${item.details ? `<p class="tt-details">${escapeHtml(item.details)}</p>` : ''}
+                <div class="progress-track">
+                  <div id="tt-prog-${item.id}" class="progress-fill" style="width:${pct.toFixed(1)}%"></div>
+                </div>
+              </div>
+
+              <div class="tt-right">
+                <div id="sw-time-${item.id}" class="sw-readout font-mono">${formatHMSms(item.elapsedMs)}</div>
+                <button type="button" data-action="toggle-sw" data-id="${item.id}"
+                  class="btn ${isRunning ? 'btn-amber' : 'btn-primary'}" style="padding:8px 13px; font-size:12px;">
+                  ${isRunning ? ICONS.pause : ICONS.timer}
+                  <span>${isRunning ? '정지' : '시작'}</span>
+                </button>
+                <button type="button" data-action="edit-tt" data-id="${item.id}" class="btn-icon" title="수정">
+                  ${ICONS.pencil}
+                </button>
+                <button type="button" data-action="delete-tt" data-id="${item.id}" class="btn-icon danger" title="삭제">
+                  ${ICONS.trash}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        updateSidebarSummary();
+      }
+
+      document.getElementById('timetable-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        if (action === 'empty-add') {
+          openTimetableModal();
+          return;
+        }
+        const id = btn.dataset.id;
+        const item = state.timetables.find(t => t.id === id);
+        if (!item) return;
+
+        if (action === 'toggle-complete') {
+          item.completed = !item.completed;
+          if (item.completed && !item.rewarded) {
+            item.rewarded = true;
+            state.game.bonusExp += 50;
+            state.game.dailyTtCompletedCount = (state.game.dailyTtCompletedCount || 0) + 1;
+            showToast(`"${item.subjectCode}" 완료! (+50 EXP)`, 'success');
+            playChime(780, 0.25);
+          }
+          if (item.completed && runningStopwatches[id]) {
+            delete runningStopwatches[id];
+          }
+          saveState();
+          renderTimetable();
+        } else if (action === 'toggle-sw') {
+          if (runningStopwatches[id]) {
+            delete runningStopwatches[id];
+          } else {
+            runningStopwatches[id] = Date.now();
+          }
+          saveState();
+          renderTimetable();
+        } else if (action === 'edit-tt') {
+          openTimetableModal(item);
+        } else if (action === 'delete-tt') {
+          openConfirmModal({
+            title: '시간표 삭제',
+            message: `"${item.subjectCode}" (${item.timeRange}) 항목과 측정된 스톱워치 기록을 삭제할까요?`,
+            confirmText: '삭제하기',
+            isDanger: true,
+            onConfirm: () => {
+              delete runningStopwatches[id];
+              state.timetables = state.timetables.filter(t => t.id !== id);
+              saveState();
+              renderTimetable();
+              showToast('시간표 항목이 삭제되었습니다.');
+            }
+          });
+        }
+      });
+
+      document.getElementById('btn-clear-timetable').addEventListener('click', () => {
+        if (state.timetables.length === 0) return;
+        openConfirmModal({
+          title: '시간표 목록 비우기',
+          message: `현재 등록된 ${state.timetables.length}개의 시간표 항목을 모두 삭제할까요?`,
+          confirmText: '모두 삭제',
+          isDanger: true,
+          onConfirm: () => {
+            Object.keys(runningStopwatches).forEach(k => delete runningStopwatches[k]);
+            state.timetables = [];
+            saveState();
+            renderTimetable();
+            showToast('시간표 목록을 모두 비웠습니다.');
+          }
+        });
+      });
+
+      // ---------- Timetable Modal (Time Picker + Edit Confirm) ----------
+      const modalTt = document.getElementById('modal-timetable');
+      const startTimeInput = document.getElementById('tt-start-time');
+      const endTimeInput = document.getElementById('tt-end-time');
+      const targetMinInput = document.getElementById('tt-target-min');
+
+      function syncTargetMinutesFromTimePicker() {
+        const s = startTimeInput.value;
+        const e = endTimeInput.value;
+        if (!s || !e) return;
+        const [sh, sm] = s.split(':').map(Number);
+        const [eh, em] = e.split(':').map(Number);
+        let diff = (eh * 60 + em) - (sh * 60 + sm);
+        if (diff <= 0) diff += 24 * 60;
+        if (diff >= 5 && diff <= 600) {
+          targetMinInput.value = diff;
+        }
+      }
+
+      startTimeInput.addEventListener('change', syncTargetMinutesFromTimePicker);
+      endTimeInput.addEventListener('change', syncTargetMinutesFromTimePicker);
+
+      function openTimetableModal(item = null) {
+        document.getElementById('modal-tt-title').textContent = item ? '시간표 수정' : '새 시간표 등록';
+        document.getElementById('tt-edit-id').value = item ? item.id : '';
+
+        if (item && item.timeRange && item.timeRange.includes('-')) {
+          const parts = item.timeRange.split('-').map(p => p.trim());
+          startTimeInput.value = /^\d{2}:\d{2}$/.test(parts[0]) ? parts[0] : '09:00';
+          endTimeInput.value = /^\d{2}:\d{2}$/.test(parts[1]) ? parts[1] : '10:30';
+        } else {
+          startTimeInput.value = '09:00';
+          endTimeInput.value = '10:30';
+        }
+
+        document.getElementById('tt-subject-code').value = item ? item.subjectCode : '';
+        document.getElementById('tt-details').value = item ? item.details : '';
+        targetMinInput.value = item ? item.targetMinutes : 90;
+        modalTt.classList.remove('hidden');
+      }
+      function closeTimetableModal() {
+        modalTt.classList.add('hidden');
+      }
+
+      document.getElementById('btn-add-timetable').addEventListener('click', () => openTimetableModal());
+      document.getElementById('btn-close-tt-modal').addEventListener('click', closeTimetableModal);
+      document.getElementById('btn-cancel-tt').addEventListener('click', closeTimetableModal);
+
+      document.getElementById('form-timetable').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('tt-edit-id').value;
+        const timeRange = `${startTimeInput.value} - ${endTimeInput.value}`;
+        const subjectCode = document.getElementById('tt-subject-code').value.trim();
+        const details = document.getElementById('tt-details').value.trim();
+        const targetMinutes = Math.max(1, parseInt(targetMinInput.value, 10) || 60);
+
+        if (editId) {
+          openConfirmModal({
+            title: '시간표 수정 확인',
+            message: `"${subjectCode}" (${timeRange}, 목표 ${targetMinutes}분) 내용으로 수정하여 저장할까요?`,
+            confirmText: '수정 저장',
+            isDanger: false,
+            onConfirm: () => {
+              const item = state.timetables.find(t => t.id === editId);
+              if (item) {
+                item.timeRange = timeRange;
+                item.subjectCode = subjectCode;
+                item.details = details;
+                item.targetMinutes = targetMinutes;
+              }
+              saveState();
+              renderTimetable();
+              closeTimetableModal();
+              showToast('시간표가 수정되었습니다.', 'success');
+            }
+          });
+        } else {
+          state.timetables.push({
+            id: 'tt-' + Date.now(),
+            timeRange,
+            subjectCode,
+            details,
+            targetMinutes,
+            completed: false,
+            rewarded: false,
+            elapsedMs: 0
+          });
+          saveState();
+          renderTimetable();
+          closeTimetableModal();
+          showToast('새 시간표가 등록되었습니다.', 'success');
+        }
+      });
+
+      // ---------- XML Export & Import ----------
+      function escapeXml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      document.getElementById('btn-export-xml').addEventListener('click', () => {
+        const itemsXml = state.timetables.map(t => `
+    <item id="${escapeXml(t.id)}">
+      <timeRange>${escapeXml(t.timeRange)}</timeRange>
+      <subjectCode>${escapeXml(t.subjectCode)}</subjectCode>
+      <details>${escapeXml(t.details)}</details>
+      <targetMinutes>${t.targetMinutes}</targetMinutes>
+      <completed>${t.completed}</completed>
+      <rewarded>${Boolean(t.rewarded)}</rewarded>
+      <elapsedMs>${Math.floor(t.elapsedMs)}</elapsedMs>
+    </item>`).join('');
+
+        const taXml = (state.timeAttack.history || []).map(h => `
+    <record id="${escapeXml(h.id)}">
+      <title>${escapeXml(h.title)}</title>
+      <targetMinutes>${h.targetMinutes}</targetMinutes>
+      <actualMs>${Math.floor(h.actualMs)}</actualMs>
+      <status>${escapeXml(h.status)}</status>
+      <completedAt>${escapeXml(h.completedAt)}</completedAt>
+    </record>`).join('');
+
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<StudyFlowBackup exportedAt="${new Date().toISOString()}">
+  <gamification>
+    <bonusExp>${state.game.bonusExp || 0}</bonusExp>
+    <claimedQuests>${escapeXml((state.game.claimedQuests || []).join(','))}</claimedQuests>
+    <streakCount>${state.game.streakCount || 0}</streakCount>
+    <lastStreakDate>${escapeXml(state.game.lastStreakDate || '')}</lastStreakDate>
+    <dailyDate>${escapeXml(state.game.dailyDate || getDateKey(0))}</dailyDate>
+    <dailyStudyMs>${Math.floor(state.game.dailyStudyMs || 0)}</dailyStudyMs>
+    <dailyTtCompletedCount>${state.game.dailyTtCompletedCount || 0}</dailyTtCompletedCount>
+    <dailyTaCount>${state.game.dailyTaCount || 0}</dailyTaCount>
+  </gamification>
+  <timetables>${itemsXml}
+  </timetables>
+  <timeAttackHistory>${taXml}
+  </timeAttackHistory>
+</StudyFlowBackup>`;
+
+        const blob = new Blob([xml], { type: 'application/xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `studyflow-backup-${new Date().toISOString().slice(0, 10)}.xml`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('XML 백업 파일이 저장되었습니다.', 'success');
+      });
+
+      const fileInputXml = document.getElementById('input-import-xml');
+      document.getElementById('btn-import-xml').addEventListener('click', () => {
+        fileInputXml.value = '';
+        fileInputXml.click();
+      });
+
+      fileInputXml.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(ev.target.result, 'application/xml');
+            if (doc.querySelector('parsererror')) {
+              showToast('유효하지 않은 XML 파일입니다.', 'error');
+              return;
+            }
+            const root = doc.querySelector('StudyFlowBackup');
+            if (!root) {
+              showToast('StudyFlow XML 형식이 아닙니다.', 'error');
+              return;
+            }
+
+            Object.keys(runningStopwatches).forEach(k => delete runningStopwatches[k]);
+
+            const loadedTimetables = Array.from(doc.querySelectorAll('timetables > item')).map((el, idx) => ({
+              id: el.getAttribute('id') || ('tt-xml-' + idx + '-' + Date.now()),
+              timeRange: el.querySelector('timeRange')?.textContent || '',
+              subjectCode: el.querySelector('subjectCode')?.textContent || '과목',
+              details: el.querySelector('details')?.textContent || '',
+              targetMinutes: parseInt(el.querySelector('targetMinutes')?.textContent, 10) || 60,
+              completed: el.querySelector('completed')?.textContent === 'true',
+              rewarded: el.querySelector('rewarded')?.textContent === 'true',
+              elapsedMs: parseInt(el.querySelector('elapsedMs')?.textContent, 10) || 0
+            }));
+
+            const loadedHistory = Array.from(doc.querySelectorAll('timeAttackHistory > record')).map((el, idx) => ({
+              id: el.getAttribute('id') || ('ta-xml-' + idx + '-' + Date.now()),
+              title: el.querySelector('title')?.textContent || '타임어택',
+              targetMinutes: parseInt(el.querySelector('targetMinutes')?.textContent, 10) || 20,
+              actualMs: parseInt(el.querySelector('actualMs')?.textContent, 10) || 0,
+              status: el.querySelector('status')?.textContent || '완료',
+              completedAt: el.querySelector('completedAt')?.textContent || ''
+            }));
+
+            const bonusExp = parseInt(doc.querySelector('gamification > bonusExp')?.textContent, 10) || 0;
+            const claimedRaw = doc.querySelector('gamification > claimedQuests')?.textContent || '';
+            const claimedQuests = claimedRaw ? claimedRaw.split(',').filter(Boolean) : [];
+
+            state.timetables = loadedTimetables;
+            state.timeAttack.history = loadedHistory;
+            state.game.bonusExp = bonusExp;
+            state.game.claimedQuests = claimedQuests;
+            state.game.streakCount = parseInt(doc.querySelector('gamification > streakCount')?.textContent, 10) || 0;
+            state.game.lastStreakDate = doc.querySelector('gamification > lastStreakDate')?.textContent || '';
+            state.game.dailyDate = doc.querySelector('gamification > dailyDate')?.textContent || getDateKey(0);
+            state.game.dailyStudyMs = parseInt(doc.querySelector('gamification > dailyStudyMs')?.textContent, 10) || 0;
+            state.game.dailyTtCompletedCount = parseInt(doc.querySelector('gamification > dailyTtCompletedCount')?.textContent, 10) || 0;
+            state.game.dailyTaCount = parseInt(doc.querySelector('gamification > dailyTaCount')?.textContent, 10) || 0;
+            ensureDailyReset(true);
+            state.introSeen = true;
+
+            saveState();
+            renderTimetable();
+            renderTimeAttackHistory();
+            updateSidebarSummary();
+            if (state.activeMode === 'game') renderGameMode();
+            showToast(`XML 불러오기 완료 (${loadedTimetables.length}개 시간표)`, 'success');
+          } catch (err) {
+            showToast('XML 파일을 읽는 중 오류가 발생했습니다.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // ---------- Mode 2: Time Attack ----------
+      const TA_CIRCUMFERENCE = 2 * Math.PI * 96;
+
+      function populateTimeAttackSubjectDropdown() {
+        const sel = document.getElementById('ta-subject-preset');
+        const currentVal = sel.value;
+        sel.innerHTML = '<option value="">시간표에서 선택...</option>' +
+          state.timetables.map(t => `<option value="${escapeHtml(t.subjectCode)}">${escapeHtml(t.subjectCode)}</option>`).join('');
+        sel.value = currentVal;
+      }
+
+      document.getElementById('ta-subject-preset').addEventListener('change', (e) => {
+        if (e.target.value) {
+          document.getElementById('ta-task-input').value = e.target.value;
+          state.timeAttack.taskName = e.target.value;
+          saveState();
+        }
+      });
+
+      document.getElementById('ta-task-input').addEventListener('input', (e) => {
+        state.timeAttack.taskName = e.target.value;
+        saveState();
+      });
+
+      function updateTimeAttackDisplay() {
+        const totalMs = state.timeAttack.targetMinutes * 60000;
+        const rem = state.timeAttack.remainingMs;
+        document.getElementById('ta-display').textContent = formatMSms(rem);
+        document.getElementById('ta-target-label').textContent = `목표: ${state.timeAttack.targetMinutes}분`;
+
+        const ratio = totalMs > 0 ? rem / totalMs : 0;
+        const offset = TA_CIRCUMFERENCE * (1 - ratio);
+        document.getElementById('ta-progress-circle').style.strokeDashoffset = offset.toFixed(2);
+      }
+
+      function setTimeAttackDuration(minutes) {
+        taIntervalRunning = false;
+        const mins = Math.max(1, Math.min(180, parseInt(minutes, 10) || 20));
+        state.timeAttack.targetMinutes = mins;
+        state.timeAttack.remainingMs = mins * 60000;
+        document.getElementById('ta-custom-min').value = mins;
+        document.getElementById('ta-start-label').textContent = '시작';
+        document.getElementById('ta-status-badge').textContent = '대기 중';
+        document.getElementById('ta-ring-wrapper').classList.remove('alarm-pulse');
+        updateTimeAttackDisplay();
+        saveState();
+      }
+
+      function finishTimeAttack(statusLabel) {
+        taIntervalRunning = false;
+        const totalMs = state.timeAttack.targetMinutes * 60000;
+        const actualMs = Math.max(1000, totalMs - state.timeAttack.remainingMs);
+        const title = (document.getElementById('ta-task-input').value || '').trim() || '자유 집중 타임어택';
+
+        state.timeAttack.history.unshift({
+          id: 'ta-' + Date.now(),
+          title,
+          targetMinutes: state.timeAttack.targetMinutes,
+          actualMs,
+          status: statusLabel,
+          completedAt: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+        });
+        state.game.bonusExp += 40;
+        state.game.dailyTaCount = (state.game.dailyTaCount || 0) + 1;
+        state.game.dailyStudyMs = (state.game.dailyStudyMs || 0) + actualMs;
+
+        document.getElementById('ta-start-label').textContent = '시작';
+        document.getElementById('ta-status-badge').textContent = statusLabel;
+        if (state.timeAttack.remainingMs <= 0) {
+          document.getElementById('ta-ring-wrapper').classList.add('alarm-pulse');
+        }
+
+        playChime(920, 0.45);
+        showToast(`타임어택 ${statusLabel}! 기록 저장 및 +40 EXP 획득`, 'success');
+
+        saveState();
+        renderTimeAttackHistory();
+        updateSidebarSummary();
+      }
+
+      function renderTimeAttackHistory() {
+        const list = document.getElementById('ta-history-list');
+        const hist = state.timeAttack.history || [];
+        document.getElementById('ta-history-count').textContent = `${hist.length}건`;
+
+        if (hist.length === 0) {
+          list.innerHTML = `<div style="padding:36px 0; text-align:center; font-size:12px; color:var(--text-muted);">아직 완료된 타임어택 기록이 없습니다.</div>`;
+          return;
+        }
+
+        list.innerHTML = hist.map(h => `
+          <div class="ta-history-item">
+            <div style="min-width:0;">
+              <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(h.title)}</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px; display:flex; align-items:center; gap:6px;">
+                <span>${h.completedAt}</span>
+                <span>·</span>
+                <span class="font-mono">${formatMSms(h.actualMs)} / ${h.targetMinutes}분</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+              <span class="badge-emerald" style="font-size:10px; padding:2px 8px;">${escapeHtml(h.status)}</span>
+              <button type="button" data-ta-del="${h.id}" class="btn-icon danger" style="padding:4px;" title="기록 삭제">${ICONS.x}</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('ta-history-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-ta-del]');
+        if (!btn) return;
+        const id = btn.dataset.taDel;
+        const targetRec = (state.timeAttack.history || []).find(h => h.id === id);
+        openConfirmModal({
+          title: '타임어택 기록 삭제',
+          message: `"${targetRec ? targetRec.title : '선택한'}" 타임어택 기록을 삭제할까요?`,
+          confirmText: '삭제하기',
+          isDanger: true,
+          onConfirm: () => {
+            state.timeAttack.history = state.timeAttack.history.filter(h => h.id !== id);
+            saveState();
+            renderTimeAttackHistory();
+            showToast('타임어택 기록이 삭제되었습니다.');
+          }
+        });
+      });
+
+      document.querySelectorAll('.ta-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => setTimeAttackDuration(btn.dataset.preset));
+      });
+      document.getElementById('btn-ta-apply-custom').addEventListener('click', () => {
+        setTimeAttackDuration(document.getElementById('ta-custom-min').value);
+      });
+      document.getElementById('btn-ta-start').addEventListener('click', () => {
+        if (state.timeAttack.remainingMs <= 0) {
+          setTimeAttackDuration(state.timeAttack.targetMinutes);
+        }
+        taIntervalRunning = !taIntervalRunning;
+        taLastTick = Date.now();
+        document.getElementById('ta-start-label').textContent = taIntervalRunning ? '일시정지' : '재개';
+        document.getElementById('ta-status-badge').textContent = taIntervalRunning ? '진행 중' : '일시정지';
+        document.getElementById('ta-ring-wrapper').classList.remove('alarm-pulse');
+      });
+      document.getElementById('btn-ta-reset').addEventListener('click', () => {
+        setTimeAttackDuration(state.timeAttack.targetMinutes);
+      });
+      document.getElementById('btn-ta-complete').addEventListener('click', () => {
+        if (state.timeAttack.remainingMs === state.timeAttack.targetMinutes * 60000 && !taIntervalRunning) {
+          showToast('타이머를 시작한 후 완료할 수 있습니다.', 'warn');
+          return;
+        }
+        finishTimeAttack('조기 완주');
+        setTimeAttackDuration(state.timeAttack.targetMinutes);
+      });
+
+      // ---------- Settings & Bottom Utilities ----------
+      const modalSettings = document.getElementById('modal-settings');
+      document.getElementById('btn-open-settings').addEventListener('click', () => {
+        modalSettings.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-settings').addEventListener('click', () => {
+        modalSettings.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.themeMode = btn.dataset.themeChoice;
+          saveState();
+          applyTheme();
+        });
+      });
+
+      document.getElementById('btn-quick-theme').addEventListener('click', () => {
+        if (state.themeMode === 'auto') return;
+        state.themeMode = state.themeMode === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      function updateSoundToggleUI() {
+        const btn = document.getElementById('btn-toggle-sound');
+        btn.classList.toggle('off', !state.soundEnabled);
+      }
+
+      document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        updateSoundToggleUI();
+        saveState();
+      });
+
+      document.getElementById('btn-reset-confirm-step').addEventListener('click', () => {
+        openConfirmModal({
+          title: '전체 데이터 초기화',
+          message: '모든 시간표, 스톱워치 기록, 타임어택 이력 및 레벨 데이터가 삭제되며 인트로 화면으로 돌아갑니다. 계속할까요?',
+          confirmText: '전체 초기화',
+          isDanger: true,
+          onConfirm: () => {
+            Object.keys(runningStopwatches).forEach(k => delete runningStopwatches[k]);
+            taIntervalRunning = false;
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            state = createDefaultState(false);
+            applyTheme();
+            updateSoundToggleUI();
+            renderTimetable();
+            setTimeAttackDuration(20);
+            renderTimeAttackHistory();
+            switchMode('timetable');
+            modalSettings.classList.add('hidden');
+            showIntroIfNeeded();
+            showToast('모든 학습 데이터가 초기화되었습니다.', 'info');
+          }
+        });
+      });
+
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      function updateFullscreenUI() {
+        const isFs = Boolean(document.fullscreenElement);
+        document.getElementById('fullscreen-label').textContent = isFs ? '창 모드' : '전체화면';
+        document.getElementById('fullscreen-icon-wrap').innerHTML = isFs ? ICONS.minimize : ICONS.maximize;
+      }
+      btnFullscreen.addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (err) {
+          showToast('현재 브라우저 환경에서 전체화면 전환이 제한되었습니다.', 'warn');
+        }
+      });
+      document.addEventListener('fullscreenchange', updateFullscreenUI);
+
+      document.querySelectorAll('.segment-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+      });
+
+      // ---------- Initialize App ----------
+      ensureDailyReset(true);
+      buildClockFaceTicks();
+      applyTheme();
+      updateSoundToggleUI();
+      updateFullscreenUI();
+      document.getElementById('ta-task-input').value = state.timeAttack.taskName || '';
+      document.getElementById('ta-custom-min').value = state.timeAttack.targetMinutes || 20;
+      updateTimeAttackDisplay();
+      renderTimeAttackHistory();
+      renderTimetable();
+      switchMode(state.activeMode || 'timetable');
+      updateSidebarSummary();
+      showIntroIfNeeded();
+      stepQuoteTypewriter();
+      requestAnimationFrame(animationLoop);
+    })();
+  </script>
+</body>
+</html>
